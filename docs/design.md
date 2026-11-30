@@ -1,0 +1,38 @@
+# m3l-themes: design
+
+The one-page statement of what m3l-themes is for and how it will work. It is written before
+the code, by the owner, and it is the first thing a later bootstrap or a new contributor
+reads. Keep it short, and change it when a decision changes.
+
+## Context
+
+The m3l-design tokens exist, but nothing carries them into editors, terminals or code blocks, so the monte3l look stops at the docs sites. Those sites also need a shiki theme, and none is built from the tokens.
+
+## Goals
+
+- Generate every theme from the m3l-design tokens, copied by release tag and never a live dependency.
+- Fail CI when a text colour pair falls below 4.5:1 against `foundations/contrast.md`.
+- Publish the VS Code theme to the Marketplace and Open VSX, and the shiki theme to npm.
+
+## Non-goals
+
+- **Hand-edited theme files.** Everything is generated, and a hand edit is lost on the next build.
+- **Fonts inside a theme.** A theme cannot set a font, and the toolchain baseline handles fonts.
+
+## Users
+
+- **VS Code users** who want a light and dark theme that matches monte3l.
+- **Terminal and editor users** who want the same palette in Ghostty, iTerm2, Windows Terminal, Zed or JetBrains.
+- **Site maintainers** who use the same theme for shiki code blocks on the `*.monte3l.com` sites.
+- **m3l-design maintainers** who see the tokens compiled to real targets.
+
+## Approach
+
+Copy the m3l-design tokens by release tag, resolve them once through the DTCG resolver (`m3l.resolver.json`, with its light and dark `theme` modifier), then generate each target from that one palette with a custom formatter. The VS Code theme is built first and the other targets follow. The generator is Terrazzo, because it supports the DTCG resolver. A first task confirms it reads `m3l.resolver.json`, and plain TypeScript is the fallback. Publishing uses Trusted Publishing, with the publisher name `monte3l`. enri3l and giulmonte own the VS Code colour theme.
+
+## Open questions
+
+- **Does Terrazzo read `m3l.resolver.json`?** enri3l and giulmonte decide. A spike settles it.
+- **ANSI palette.** m3l-design has no cyan or magenta scales. m3l-design decides, and a release with either settles it.
+- **Is the publisher name `monte3l` free?** Settled when the publisher is created on the Marketplace.
+- **Icon style and coverage.** Not decided until m3l-design has a glyph set.

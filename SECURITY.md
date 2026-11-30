@@ -1,0 +1,49 @@
+# Security Policy
+
+## Scope
+
+This covers `m3l-themes`: the generator that turns the m3l-design tokens into theme files, and the themes it builds. The themes are colour data and run no code, so the main risk is the release pipeline: a tampered build or a stolen publishing token could ship altered themes to editors and sites.
+
+## Supported versions
+
+| Version | Supported |
+| --- | --- |
+| The latest commit on `main` | Yes |
+| Anything else | No |
+
+Maintained by the monte3l maintainers on a best-effort basis. Fixes follow the response process below, with no further commitment.
+
+## Reporting a vulnerability
+
+Use GitHub's [private vulnerability reporting](https://github.com/monte3l/m3l-themes/security/advisories/new) for this repository.
+
+> [!IMPORTANT]
+> Do not open a public issue for a suspected vulnerability.
+
+Include the affected version, the steps to reproduce and the impact you think it has. You should get an acknowledgment within 7 days, and you will hear back before a fix ships.
+
+## Response process
+
+1. **Acknowledge** the report within 7 days.
+2. **Triage.** Reproduce it, and decide its severity and scope.
+3. **Fix privately** in a security advisory's temporary private fork. A confirmed vulnerability of medium or higher severity is fixed within 60 days of confirmation, and a critical one as fast as a review allows.
+4. **Request a CVE** through the advisory when the issue warrants one.
+5. **Publish** the advisory once the fix is released, crediting the reporter unless they ask not to be.
+
+## What you can and cannot expect
+
+**What this project guarantees.** Dependency Review, CodeQL and Gitleaks run on every pull request, so a new dependency with a high or critical known vulnerability, a new code-scanning alert of that severity and a committed secret each fail the check.
+
+**What it does not guarantee.** That every theme file comes from the build, and that text colours meet 4.5:1 contrast. Both are planned (see [`ROADMAP.md`](ROADMAP.md)), and each moves up to a guarantee once CI checks it. Nothing is published yet.
+
+## Dependency and code-scanning findings
+
+Dependency Review fails a pull request that adds a dependency with a high or critical known vulnerability or a license outside the allow-list. CodeQL fails it on a new alert of error severity or critical or high security severity. Gitleaks scans for secrets.
+
+## Accepted OpenSSF Scorecard findings
+
+Background, not policy: this explains the Scorecard results for anyone who looks them up. `scorecard.yml` runs weekly and surfaces its findings as Code Scanning alerts. A new repository gets several on its first run (Maintained, Fuzzing and others it cannot satisfy yet). One that is dismissed instead of fixed is listed here with the reason, and the dismissal cites this section. Do not turn a dismissed finding into a standing bypass.
+
+| Check | Score | Why it stays |
+| --- | --- | --- |
+| None yet | | |
