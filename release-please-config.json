@@ -1,16 +1,24 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "signoff": "monte3l-release[bot] <333264726+monte3l-release[bot]@users.noreply.github.com>",
-  "plugins": ["node-workspace"],
   "packages": {
-    "packages/REPLACE-WITH-PACKAGE-DIRECTORY": {
+    ".": {
       "release-type": "node",
-      "component": "REPLACE-WITH-PACKAGE-NAME",
-      "include-component-in-tag": true,
-      "tag-separator": "@",
-      "include-v-in-tag": false,
+      "component": "m3l-themes",
+      "include-component-in-tag": false,
       "draft": true,
-      "force-tag-creation": true
+      "force-tag-creation": true,
+      "exclude-paths": [
+        ".claude",
+        ".github",
+        "LICENSES",
+        "bin",
+        "design",
+        "docs",
+        "knowledge",
+        "tests",
+        "tools"
+      ]
     }
   }
 }
