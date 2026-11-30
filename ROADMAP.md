@@ -32,7 +32,10 @@ The ports need the ANSI palette change in m3l-design (see Known limits). If it i
 
 ## Unverified
 
-No unverified claims yet.
+| Claim                                                                                                              | Source                                                                                                                                                              | Date       |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Terrazzo reads `m3l.resolver.json` (DTCG 2025.10) and can generate every target from it                            | [Terrazzo resolver guide](https://terrazzo.app/docs/guides/resolvers/), which documents resolver support but was not run against this file                          | 2026-11-30 |
+| The Marketplace accepts Trusted Publishing from GitHub Actions through `vsce --azure-credential` (2.26.1 or later) | [Microsoft announcement](https://developer.microsoft.com/blog/trusted-publishing-visual-studio-marketplace/), not tried here. Open VSX publishing was not looked at | 2026-11-30 |
 
 ## What this project will not do
 

@@ -3,6 +3,8 @@
 [![verify](https://github.com/monte3l/m3l-themes/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/monte3l/m3l-themes/actions/workflows/verify.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/monte3l/m3l-themes/badge)](https://securityscorecards.dev/viewer/?uri=github.com/monte3l/m3l-themes)
 [![REUSE status](https://api.reuse.software/badge/github.com/monte3l/m3l-themes)](https://api.reuse.software/info/github.com/monte3l/m3l-themes)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17333/badge)](https://www.bestpractices.dev/projects/17333)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17333/baseline)](https://www.bestpractices.dev/projects/17333)
 
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
