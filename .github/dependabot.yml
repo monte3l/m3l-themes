@@ -16,6 +16,18 @@ updates:
     labels:
       - dependencies
 
+  # The root pnpm lockfile: the generator and its tooling.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    cooldown:
+      default-days: 1
+    labels:
+      - dependencies
+
   # The pinned wrangler of the docs deploy (tools/deploy): Dependabot reads a
   # lockfile here, never under the root .github/.
   - package-ecosystem: npm
