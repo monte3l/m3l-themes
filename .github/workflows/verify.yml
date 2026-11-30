@@ -5,11 +5,14 @@ name: Verify
 # name `verify` (the last job below) is what the org `main` ruleset requires,
 # so keep it.
 #
-# Adopting: replace the placeholder step in `checks` with the repository's own
-# checks and split them into lanes by concern (format, lint, build, test). A
-# lane is a job of its own, never a matrix, so a failure names its concern.
-# Add every lane to the `needs` list of `verify`, the only place lanes are
-# enumerated.
+# Each lane is a job of its own, never a matrix, so a failure names its
+# concern. The five toolchain lanes invoke `node bin/verify.mjs --group <name>`,
+# naming one of the fixed groups in bin/lib/verify-steps.mjs. That is the whole
+# parity guarantee: the local `lefthook.yml` pre-push lanes and every job here
+# read the same step list by group, so a step can never run in one place and
+# not the other. The `docs` lane runs the docs kit's check, which needs no
+# install. Add every lane to the `needs` list of `verify`, the only place
+# lanes are enumerated.
 #
 # The DCO check is not a lane here: it comes from the `dco` template, whose
 # job name `DCO sign-off` the ruleset also requires. A repository that prefers
@@ -29,30 +32,107 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Checks
+  format:
+    name: Format check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      # Pin the toolchain in a file the repository owns, not in this workflow,
-      # for example `node-version-file: .node-version`.
-      # A Claude Code plugin also runs `claude plugin validate --strict .` and
-      # `node tools/ci/check-plugin-metadata.mjs` (env `GH_TOKEN: ${{ github.token }}`,
-      # the starter is blueprint/files/check-plugin-metadata.mjs, kept out of the
-      # plugin root's bin/, which is on the Bash tool's PATH) as steps or
-      # lanes: see "Claude Code plugins" in blueprint/README.md.
-      - name: Replace this step with the repository's checks
-        run: echo "no checks configured yet" && exit 1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/verify.mjs --group format
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/verify.mjs --group lint
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/verify.mjs --group typecheck
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/verify.mjs --group build
+
+  test:
+    name: Test (coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/verify.mjs --group test
+
+  # Every tracked Markdown file must be a docs page or be excluded with a
+  # reason (docs.config.mjs), or this check fails.
+  docs:
+    name: Docs check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+      - run: node design/source/docs-kit/build.mjs --check
 
   # The single required check: one status to protect the branch with, whose
   # `needs` list is the only place lanes are enumerated.
   verify:
     name: verify
     runs-on: ubuntu-latest
-    needs: [checks]
+    needs: [format, lint, typecheck, build, test, docs]
     if: always()
     timeout-minutes: 5
     steps:

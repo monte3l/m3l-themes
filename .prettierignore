@@ -1,0 +1,40 @@
+node_modules/
+dist/
+coverage/
+.vitest/
+pnpm-lock.yaml
+CHANGELOG.md
+# A worktree the harness creates (see .gitignore) is a full, independent
+# checkout under here -- without this, prettier double-visits (and can fail
+# on) that copy's own in-progress state, which is a different session's WIP.
+.claude/worktrees/
+# Verbatim copies of the org's guard starters (monte3l/.github, blueprint/files/).
+# Reformatting one would make it a custom copy that a template sync stops
+# refreshing, and a refresh that Prettier then rejects would fail the Format
+# check. The push guard and its helper are one unit: refresh both together.
+.claude/hooks/guard-double-background.mjs
+.claude/hooks/guard-git-push-signed.mjs
+.claude/hooks/guard-secret-writes.mjs
+.claude/hooks/guard-shared-checkout.mjs
+# Also verbatim from the org blueprint (monte3l/.github): the docs-live workflow,
+# the docs kit config, the security policy, the decisions README and the
+# knowledge base. They were never Prettier-formatted, and reformatting one
+# would stop the org template sync from refreshing it. Only a file the project
+# has rewritten for itself, such as README.md, is checked.
+.github/workflows/docs-live.yml
+docs.config.mjs
+SECURITY.md
+docs/decisions/README.md
+knowledge/
+# The vendored m3l-design copy. Replaced whole by sync-design.sh from the
+# m3l-design checkout and never edited, so it is never reformatted either.
+design/
+# Shipped by the harness-extras pack, not the baseline. Prettier ignores a path
+# that does not exist, so this costs nothing when the pack is not installed.
+.claude/hooks/guard-shell-portability.mjs
+bin/lib/signed-range.mjs
+# What groundwork recorded at bootstrap (a lock, pristine copies of every file it
+# wrote, a pack ledger). The lock and ledger are written by the CLI and by
+# /customize, and the copies must stay byte-identical to what was installed, so
+# Prettier must not reformat any of it.
+.groundwork/

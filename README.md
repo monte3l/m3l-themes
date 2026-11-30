@@ -18,11 +18,14 @@ Themes that carry the monte3l look into the tools you read and write code in: VS
 
 ## Requirements
 
-- **Node.js 24.** The version is pinned in `.node-version`.
+- **Node.js 26.** The version is pinned in `.node-version`.
+- **pnpm.** The version is pinned in `packageManager` in `package.json`.
 
 ## Working on this repo
 
 ```sh
+pnpm install                                    # also installs the git hooks
+pnpm verify                                     # every check CI runs, locally
 node design/source/docs-kit/build.mjs --check   # docs site and its parity checks
 ```
 

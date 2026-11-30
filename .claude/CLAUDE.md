@@ -5,22 +5,105 @@ m3l-themes generates editor, terminal and code-block themes from the m3l-design 
 - Theme files are generated. Change the generator, never a generated file.
 - `design/` is a vendored copy of m3l-design. Replace it with `sync-design.sh` from the m3l-design checkout, never edit it.
 
-Read @docs/design.md before changing behaviour. Decisions are in `docs/decisions/`.
+Read @../docs/design.md before changing behaviour. Decisions are in `docs/decisions/`.
+
+## Setup
+
+A project-scope `enabledPlugins` entry in `.claude/settings.json` does not load a plugin until each clone installs it. Run `claude plugin install <id> --scope project` once per clone for each plugin listed there, then `/reload-plugins`. The `subagent-rows` mod under `.claude/skills/` loads without an install, after the workspace-trust check.
+
+## Tech Stack
+
+TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, no bundler by default. Package manager: `pnpm`. Node 26 or later (`.node-version` is the authority, and `check:node-version` gates drift). The generator is Terrazzo or plain TypeScript, which a spike in `docs/design.md` settles.
 
 ## Commands
 
-<!-- The groundwork bootstrap fills this section with the commands that check a change.
-Until then there are none, and `verify` fails on purpose. -->
+Run any task with `pnpm <script>`.
+
+| Script                         | What it does                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `pnpm build`                   | `tsc -b tsconfig.build.json`, which emits `dist/`                                                |
+| `pnpm typecheck`               | `tsc -b --force` over the tooling project (src and tests)                                        |
+| `pnpm lint`                    | ESLint over the whole repository                                                                 |
+| `pnpm format` / `format:check` | Prettier write or check                                                                          |
+| `pnpm test` / `test:coverage`  | Vitest, with or without the coverage gate                                                        |
+| `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                      |
+| `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                         |
+| `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                         |
+| `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order |
+| `pnpm prepare`                 | Installs the lefthook git hooks                                                                  |
+
+The docs site has its own check: `node design/source/docs-kit/build.mjs --check`. Every tracked Markdown file must be a docs page or be excluded with a reason in `docs.config.mjs`.
+
+CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (format, lint, typecheck, build, test and docs), and the `verify` job aggregates them. Run `pnpm verify` before considering any task done, because it reproduces CI locally.
 
 ## Conventions
 
-- Commit with `git commit -s`, signed, as a Conventional Commit. The `main` ruleset rejects
-  anything else.
-- Work in a worktree off a freshly fetched `origin/main`, never in the main checkout. A hook
-  blocks edits and commits there.
-- Markdown follows m3l-design: bold, never italics, GitHub alerts matched to severity,
-  plain sentences, tables for tabular data.
+- Commit with `git commit -s`, signed, as a Conventional Commit. The `main` ruleset rejects anything else. `bin/lint-commit.mjs` enforces the format at `commit-msg`, after `bin/strip-claude-trailers.mjs` removes harness-injected `Claude-*` trailers. See `.claude/skills/writing-commits/SKILL.md`.
+- Work in a worktree off a freshly fetched `origin/main`, never in the main checkout. `.claude/hooks/guard-shared-checkout.mjs` blocks edits and commits there. Name the branch `feat/<slug>`, `fix/<slug>` or `chore/<slug>`. Run `.claude/skills/starting-work/SKILL.md` before beginning change-work.
+- Never `git push --force` a shared branch.
+- Markdown follows m3l-design: bold, never italics, GitHub alerts matched to severity, plain sentences, tables for tabular data.
+
+## Architecture & Decisions
+
+`src/index.ts` is the current public entry point (see the `exports` map in `package.json`). By convention, anything under `src/internal/` is private and is not re-exported from the entry point. No lint rule enforces this, so review for it.
+
+## Agent Operating Model
+
+**Hub-and-spoke**: the hub plans and dispatches to spokes, and never writes `src/` or test code itself. This is enforced by `.claude/hooks/guard-hub-src-writes.mjs` and `disallowedTools: Agent` on every spoke. For a piece of work with a clear contract:
+
+1. `.claude/agents/test-author.md` writes failing tests from the contract (RED phase) and confirms they fail for the right reason.
+2. `.claude/agents/code-implementer.md` makes them pass with the minimal correct implementation, then refactors while green (GREEN phase).
+3. Read-only review spokes run in parallel over the diff: `.claude/agents/code-reviewer.md` always, and `.claude/agents/silent-failure-hunter.md` when the diff has error-handling paths. Must-fix findings route back to `code-implementer`, and the loop repeats until clean.
+
+`.claude/agents/Explore.md` is a fast read-only search agent for locating files and symbols.
+
+Skills, each at `.claude/skills/<name>/SKILL.md`:
+
+| Skill                                                                    | Use                                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `starting-work`                                                          | Pre-work gate: picks the worktree and whether a PR is needed |
+| `writing-commits`                                                        | Drafts a Conventional Commit from the staged diff            |
+| `creating-prs`                                                           | Verifies gates, pushes, opens the PR and picks a merge path  |
+| `triaging-ci`                                                            | Diagnoses a failed CI run and proposes fixes                 |
+| `finishing-work`                                                         | Post-merge cleanup: branches, refs, work log                 |
+| `typescript-guidance`, `harness-guidance`                                | Live research and refresh sweeps (see Freshness)             |
+| `reviewing-dependabot-prs`, `triaging-scan-alerts`, `watching-pr-checks` | GitHub operations through the `gh` CLI                       |
+
+**The guards raise the bar; they are not a proof.** The hook screens `Bash` only for visible writes into `src/` and `tests/`, and an indirect write (a script, `eval`, a formatter, `git rm`) gets past it. A managed deployment or an installed mod can disable the guards without a trace: on a machine you don't control, check `/status` ("Setting sources") and `/plugin`. A call counts as a writer spoke only with both `agent_type` and `agent_id`, so a fork subagent is treated as the hub unless its payload reports a writer `agent_type`. To override deliberately, run the command yourself with the `!` prefix at the Claude Code prompt, or edit the hook's registration in `.claude/settings.json`.
+
+Every registered guard carries `"onFailure": "block"` (Claude Code 2.1.295 or later), so a hook that fails blocks the call, and a missing `node` blocks every `Bash` call until fixed. `.claude/hooks/guard-git-push-signed.mjs` needs `bin/lib/signed-range.mjs` beside it: refresh the two files together. `permissions.deny` blocks reading secrets and editing lock files and `.git/`, but not `grep -r` or a script that opens the file itself. A session in auto, `acceptEdits` or `bypassPermissions` mode overrides a spoke's `permissionMode`, so the hooks, not `permissionMode`, bound a spoke.
+
+Guard limits, overrides, dispatch sizing and recovery: `.claude/rules/agent-dispatch.md` (auto-loads when editing `.claude/skills/**` or `.claude/agents/**`).
+
+## Coding, errors & tests
+
+Path-scoped rules auto-load on matching files:
+
+| Files                                    | Rule                                                         |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `src/**`                                 | `.claude/rules/src.md`                                       |
+| `**/tests/**`, `**/*.test.ts`            | `.claude/rules/tests.md`                                     |
+| `src/**`, `**/tests/**`                  | `.claude/rules/refactoring.md` (behavior-preserving changes) |
+| `.claude/skills/**`, `.claude/agents/**` | `.claude/rules/agent-dispatch.md`                            |
+
+## Security
+
+Never log secrets, tokens, or caller data. Validate external input at the public API boundary. `.claude/hooks/guard-secret-writes.mjs` blocks writing a real secret to disk at edit time, and it also blocks a `Bash` command it cannot read completely. If an ordinary read-only pipeline trips it, rewrite the command as plain separate steps and do not weaken the guard.
+
+## Definition of Done
+
+`pnpm verify` passes. A public API change carries a Conventional Commit with the correct semver impact, and new or changed exports have TSDoc and tests. If you touched the harness itself (hooks, agents, skills, rules, `settings.json`), the `harness` step (`bin/check-harness.mjs`) must stay green: it fails on broken wiring and only warns on quality. The `toolchain` step (`bin/check-toolchain.mjs`) must stay green too when you touch the TypeScript toolchain (`tsconfig*.json`, `eslint.config.js`, `vitest.config.ts`, `bin/lib/verify-steps.mjs`, the toolchain pins in `package.json`). Never silence a grader by deleting the check or lowering a threshold. Fix the config it points at.
+
+## Forbidden Patterns
+
+**Enforced at write time by hooks:** CommonJS constructs (`require`, `module.exports`, `__dirname`, `__filename`), a missing `.js` extension on a relative import, a hand-edit to `dist/` or `coverage/`, a write to the main checkout, a real secret written to disk, an unsigned `git push` when `commit.gpgsign` is on, and a `run_in_background` Bash call stacked with a shell-level detach construct.
+
+**No automated guard, so they need conscious care:** no `any` in the public API, never swallow an error silently, no top-level side effects, and never `git push --force`.
 
 ## Gotchas
 
 <!-- Add a line here each time Claude gets something wrong twice: what it did, what is true. -->
+
+## Freshness
+
+The toolchain and harness were last checked against upstream when `/customize` ran. Run its guidance pass, or `.claude/skills/typescript-guidance/SKILL.md` and `.claude/skills/harness-guidance/SKILL.md` directly in refresh mode, periodically to sweep against current guidance. The `gaps` mode recommends tooling the project doesn't have yet. See `docs/research/typescript-refresh.md` and `docs/research/harness-refresh.md` for the living trackers.
