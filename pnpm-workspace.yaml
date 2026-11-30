@@ -11,3 +11,10 @@ allowBuilds:
   # the build with a notice instead of erroring when no compiler toolchain
   # is available.
   unrs-resolver: false
+
+# GHSA-g3hv-75wg-m249: minimatch before 11.0.1 is open to a denial of service.
+# The vulnerable 10.x copy arrives through eslint-plugin-tsdoc and
+# @typescript-eslint/typescript-estree 8.56.1, a development dependency only.
+# Remove this when that chain asks for minimatch 11.0.1 or later by itself.
+overrides:
+  "minimatch@<11.0.1": "^11.0.1"
