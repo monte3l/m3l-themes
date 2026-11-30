@@ -46,4 +46,4 @@ Background, not policy: this explains the Scorecard results for anyone who looks
 
 | Check | Score | Why it stays |
 | --- | --- | --- |
-| None yet | | |
+| Fuzzing | 0 | The generator reads only the vendored m3l-design token files and writes colour data. It parses no untrusted input, so there is nothing for a fuzzer to target. |
