@@ -7,6 +7,12 @@
 # installed (--ignore-scripts) in a CI job that uploads static HTML to
 # Cloudflare, never shipped to anyone. Add another exemption only for a tool the
 # project runs but never ships, after checking that it can accept the terms.
+#
+# lightningcss and its platform builds come in through the test runner's
+# bundler (vitest), carry a file-level copyleft licence, and are only used to
+# build and test: nothing here modifies or ships them. A package URL without a
+# version covers every version, so a bump does not need a new entry, but a new
+# platform build does. Delete them if the project drops that toolchain.
 allow-dependencies-licenses:
   - pkg:npm/%40img/sharp-libvips-darwin-arm64
   - pkg:npm/%40img/sharp-libvips-darwin-x64
@@ -22,3 +28,15 @@ allow-dependencies-licenses:
   - pkg:npm/%40img/sharp-win32-arm64
   - pkg:npm/%40img/sharp-win32-ia32
   - pkg:npm/%40img/sharp-win32-x64
+  - pkg:npm/lightningcss
+  - pkg:npm/lightningcss-android-arm64
+  - pkg:npm/lightningcss-darwin-arm64
+  - pkg:npm/lightningcss-darwin-x64
+  - pkg:npm/lightningcss-freebsd-x64
+  - pkg:npm/lightningcss-linux-arm-gnueabihf
+  - pkg:npm/lightningcss-linux-arm64-gnu
+  - pkg:npm/lightningcss-linux-arm64-musl
+  - pkg:npm/lightningcss-linux-x64-gnu
+  - pkg:npm/lightningcss-linux-x64-musl
+  - pkg:npm/lightningcss-win32-arm64-msvc
+  - pkg:npm/lightningcss-win32-x64-msvc
