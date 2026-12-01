@@ -10,7 +10,7 @@ Everything in the organization document: who decides what, how an emergency chan
 
 | Topic                 | Here                                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Maintainer**        | [Enrico Lionello](https://github.com/enri3l) (`enri3l`) triages issues and makes decisions that concern only this repository                               |
+| **Maintainer**        | [Giulia Montevecchi](https://github.com/giulmonte) (`giulmonte`) triages issues and makes decisions that concern only this repository                      |
 | **Merging**           | The `main` ruleset requires one approval from a code owner who is not the author, and its bypass list is empty                                             |
 | **Emergency changes** | Only in the cases the [organization document](https://github.com/monte3l/.github/blob/main/GOVERNANCE.md#emergency-changes) lists, and recorded as it says |
 | **Releases**          | As the organization document says. A code owner other than the author approves the release pull request                                                    |
