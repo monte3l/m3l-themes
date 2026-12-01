@@ -13,7 +13,7 @@ A project-scope `enabledPlugins` entry in `.claude/settings.json` does not load 
 
 ## Tech Stack
 
-TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, no bundler by default. Package manager: `pnpm`. Node 26 or later (`.node-version` is the authority, and `check:node-version` gates drift). The generator is Terrazzo or plain TypeScript, which a spike in `docs/design.md` settles.
+TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, no bundler by default. Package manager: `pnpm`. Node 22.13 or later (`.node-version`, 26, is the authority, and `check:node-version` gates drift). The generator is Terrazzo or plain TypeScript, which a spike in `docs/design.md` settles.
 
 ## Commands
 
