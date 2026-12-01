@@ -15,7 +15,9 @@ stay true until something changes are written here.
 
 ## Next 12 months
 
-In the order the project expects to do them. None of these is an issue yet, because nobody has committed to one.
+The numbered items are in the order the project expects to do them. None of them is an issue yet, because nobody has committed to one.
+
+- **Triage the open OpenSSF Scorecard alerts** ([#13](https://github.com/monte3l/m3l-themes/issues/13)). Three code-scanning alerts are open and `SECURITY.md` records only two as accepted. Each is fixed, or dismissed with its reason added to the accepted findings table there.
 
 1. **shiki theme on npm.** The same theme JSON, for code blocks on the `*.monte3l.com` sites.
 2. **Terminal and editor ports.** Ghostty, iTerm2, Windows Terminal, Zed and JetBrains.
