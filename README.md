@@ -20,7 +20,8 @@ Themes that carry the monte3l look into the tools you read and write code in: VS
 
 ## Requirements
 
-- **Node.js 26.** The version is pinned in `.node-version`.
+- **Node.js 22.13 or later.** The version used here is pinned in `.node-version`
+  (26, the Active LTS), and CI also runs the full check on Node 24 and 22.
 - **pnpm.** The version is pinned in `packageManager` in `package.json`.
 
 ## Working on this repo
