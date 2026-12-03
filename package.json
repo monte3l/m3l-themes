@@ -1,6 +1,6 @@
 {
   "name": "m3l-themes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Editor, terminal and code-block themes generated from the m3l-design tokens.",
