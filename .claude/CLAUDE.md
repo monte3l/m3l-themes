@@ -34,7 +34,7 @@ Run any task with `pnpm <script>`.
 
 The docs site has its own check: `node design/source/docs-kit/build.mjs --check`. Every tracked Markdown file must be a docs page or be excluded with a reason in `docs.config.mjs`.
 
-CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (format, lint, typecheck, build, test and docs), and the `verify` job aggregates them. Run `pnpm verify` before considering any task done, because it reproduces CI locally.
+CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (format, lint, typecheck, build, test and docs), plus the `node-lts-1` and `node-lts-2` lanes that run on the older Node LTS lines, and the `verify` job aggregates them. Run `pnpm verify` before considering any task done, because it reproduces CI locally.
 
 ## Conventions
 
@@ -71,7 +71,7 @@ Skills, each at `.claude/skills/<name>/SKILL.md`:
 
 **The guards raise the bar; they are not a proof.** The hook screens `Bash` only for visible writes into `src/` and `tests/`, and an indirect write (a script, `eval`, a formatter, `git rm`) gets past it. A managed deployment or an installed mod can disable the guards without a trace: on a machine you don't control, check `/status` ("Setting sources") and `/plugin`. A call counts as a writer spoke only with both `agent_type` and `agent_id`, so a fork subagent is treated as the hub unless its payload reports a writer `agent_type`. To override deliberately, run the command yourself with the `!` prefix at the Claude Code prompt, or edit the hook's registration in `.claude/settings.json`.
 
-Every registered guard carries `"onFailure": "block"` (Claude Code 2.1.295 or later), so a hook that fails blocks the call, and a missing `node` blocks every `Bash` call until fixed. `.claude/hooks/guard-git-push-signed.mjs` needs `bin/lib/signed-range.mjs` beside it: refresh the two files together. `permissions.deny` blocks reading secrets and editing lock files and `.git/`, but not `grep -r` or a script that opens the file itself. A session in auto, `acceptEdits` or `bypassPermissions` mode overrides a spoke's `permissionMode`, so the hooks, not `permissionMode`, bound a spoke.
+Every registered guard carries `"onFailure": "block"` (Claude Code 2.1.295 or later), so a hook that fails blocks the call, and a missing `node` blocks every `Bash` call until fixed. `.claude/hooks/guard-git-push-signed.mjs` imports `bin/lib/signed-range.mjs`: refresh the two files together. `permissions.deny` blocks reading secrets and editing lock files and `.git/`, but not `grep -r` or a script that opens the file itself. A session in auto, `acceptEdits` or `bypassPermissions` mode overrides a spoke's `permissionMode`, so the hooks, not `permissionMode`, bound a spoke.
 
 Guard limits, overrides, dispatch sizing and recovery: `.claude/rules/agent-dispatch.md` (auto-loads when editing `.claude/skills/**` or `.claude/agents/**`).
 
