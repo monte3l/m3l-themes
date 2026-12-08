@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -168,10 +168,30 @@ describe("bin/check-contrast.mjs", () => {
     return spawnSync(process.execPath, args, { encoding: "utf8" });
   }
 
+  function runArgs(...args: string[]) {
+    return spawnSync(process.execPath, [script, ...args], {
+      encoding: "utf8",
+    });
+  }
+
+  async function withTempDir(body: (dir: string) => Promise<void>) {
+    const dir = await mkdtemp(path.join(tmpdir(), "m3l-contrast-dist-"));
+    try {
+      await body(dir);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
   it("passes on the vendored tokens and says how many pairs it checked", () => {
-    const result = run();
+    const result = run(dtcgDir);
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/126 pairs/);
+  });
+
+  it("says the workbench check is skipped when given a dtcg directory", () => {
+    const result = run(dtcgDir);
+    expect(result.stdout).toMatch(/workbench[^\n]*skipped/i);
   });
 
   it("exits 1 and names the failing pair when a token drops below the floor", async () => {
@@ -190,6 +210,7 @@ describe("bin/check-contrast.mjs", () => {
       expect(result.stderr).toMatch(
         /light\s+comment\s+on color\.surface\.default/,
       );
+      expect(result.stdout).toMatch(/workbench check skipped/);
     } finally {
       await rm(sandbox, { recursive: true, force: true });
     }
@@ -200,4 +221,42 @@ describe("bin/check-contrast.mjs", () => {
     expect(result.status).toBe(2);
     expect(result.stderr).toMatch(/cannot check contrast/);
   });
+
+  it("exits 2 and says to build first when --dist is an empty directory", async () => {
+    await withTempDir((dir) => {
+      const result = runArgs("--dist", dir);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toMatch(/run pnpm build first/);
+      return Promise.resolve();
+    });
+  });
+
+  it("exits 2 when the built TEXT_PAIRS is empty", async () => {
+    await withTempDir(async (dir) => {
+      await mkdir(path.join(dir, "themes", "vscode"), { recursive: true });
+      await mkdir(path.join(dir, "vscode"), { recursive: true });
+      for (const variant of ["light", "dark"]) {
+        await writeFile(
+          path.join(dir, "themes", "vscode", `m3l-${variant}.json`),
+          JSON.stringify({ colors: { a: "#000000" } }),
+        );
+      }
+      await writeFile(
+        path.join(dir, "vscode", "workbench-colors.js"),
+        "export const TEXT_PAIRS = [];\n",
+      );
+      const result = runArgs("--dist", dir);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toMatch(/no workbench text pairs/);
+    });
+  });
+
+  it.each([[["--bogus"]], [["one", "two"]]])(
+    "exits 2 with usage for arguments %j",
+    (args) => {
+      const result = runArgs(...args);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toMatch(/usage:/);
+    },
+  );
 });

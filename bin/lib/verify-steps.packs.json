@@ -2,7 +2,7 @@
   {
     "id": "contrast",
     "group": "test",
-    "name": "Check syntax colour contrast",
+    "name": "Check text colour contrast",
     "cmd": ["pnpm", "check:contrast"]
   },
   {
