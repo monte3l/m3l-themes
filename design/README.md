@@ -12,7 +12,8 @@ everything published under the `monte3l` GitHub org.
 
 This repository publishes a docs site, so it carries a copy of the system:
 `source/`, `tokens.css` and `SHA256SUMS`, replaced wholesale by
-`bin/sync-design.sh` from an m3l-design checkout. The docs kit in
+`bin/sync-design.sh <tag> <path-to-m3l-themes>`, run from an m3l-design
+checkout. The script lives in m3l-design, not in this repository. The docs kit in
 `source/docs-kit/` builds the site, and its `--check` verifies the copy
 against `SHA256SUMS`. Never edit them by hand: local divergence belongs in
 `design/local/`, which a re-sync never touches.

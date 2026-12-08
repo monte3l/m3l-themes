@@ -3,6 +3,18 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     pool: "forks",
+    // Setting `reporters` replaces Vitest's defaults, so `default` (terminal
+    // output) and `github-actions` (pull request annotations) are listed
+    // again. The org-owned summary reporter writes the one job summary block,
+    // so the built-in summary is turned off to avoid a duplicate. Outside
+    // GitHub Actions (no GITHUB_STEP_SUMMARY) the summary reporter does
+    // nothing. See tools/ci/vitest-summary.mjs and
+    // https://vitest.dev/guide/reporters.
+    reporters: [
+      "default",
+      ["github-actions", { jobSummary: { enabled: false } }],
+      ["./tools/ci/vitest-summary.mjs", { label: "unit + coverage" }],
+    ],
     include: ["**/tests/**/*.test.ts", "**/*.test.ts"],
     exclude: [
       "**/dist/**",
