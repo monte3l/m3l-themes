@@ -37,7 +37,8 @@ export interface IconThemesPluginOptions {
  * and writes `vscode-icons/m3l-icon-theme.json`,
  * `vscode-icons/m3l-product-icon-theme.json` and the icon font, byte for
  * byte, under the configured `outDir`. The file icon colours come from the
- * resolved light and dark tokens. Errors from reading or parsing the
+ * resolved light and dark tokens. A manifest that is not JSON throws a
+ * TypeError naming the file. Errors from reading or validating the
  * manifest, reading the font, the resolver or the builders propagate.
  *
  * @param options - where the manifest is.
@@ -69,9 +70,14 @@ export function vscodeIconThemesPlugin(
   return {
     name: "m3l-vscode-icon-themes",
     build({ resolver, outputFile }): void {
-      const manifest = parseIconManifest(
-        JSON.parse(readFileSync(manifestPath, "utf8")),
-      );
+      const text = readFileSync(manifestPath, "utf8");
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new TypeError(`${manifestPath} is not valid JSON`);
+      }
+      const manifest = parseIconManifest(parsed);
       const font = readFileSync(
         path.join(path.dirname(manifestPath), manifest.font.file),
       );

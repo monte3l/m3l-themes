@@ -36,12 +36,14 @@ export function fileIconColorsOf(theme, variant) {
   if (section === null || typeof section !== "object") {
     throw new Error(`the file icon theme has no ${variant} associations`);
   }
+  const own = (field) =>
+    Object.hasOwn(section, field) ? section[field] : undefined;
   const ids = new Set();
   for (const slot of SLOTS) {
-    if (typeof section[slot] === "string") ids.add(section[slot]);
+    if (typeof own(slot) === "string") ids.add(own(slot));
   }
   for (const map of MAPS) {
-    for (const id of Object.values(section[map] ?? {})) ids.add(id);
+    for (const id of Object.values(own(map) ?? {})) ids.add(id);
   }
   if (ids.size === 0) {
     throw new Error(`the file icon theme's ${variant} section uses no icons`);

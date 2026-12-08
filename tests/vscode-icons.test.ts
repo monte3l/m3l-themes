@@ -422,6 +422,22 @@ describe("the icon themes built from the vendored design/", () => {
     expect(files).toHaveLength(3);
   });
 
+  it("names the manifest when it is not JSON", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "m3l-icons-manifest-"));
+    try {
+      const file = path.join(dir, "icons.json");
+      await writeFile(file, "{ not json");
+      expect(() =>
+        vscodeIconThemesPlugin({ manifest: file }).build?.({
+          resolver,
+          outputFile: () => undefined,
+        } as unknown as BuildHookOptions),
+      ).toThrow(`${file} is not valid JSON`);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it(`reaches ${ICON_FLOOR}:1 for every icon on every background`, () => {
     const workbench = {
       light: buildVscodeTheme(
