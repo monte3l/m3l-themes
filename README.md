@@ -100,6 +100,7 @@ See [`CONTRIBUTING.md`](https://github.com/monte3l/.github/blob/main/CONTRIBUTIN
 - [`SECURITY.md`](SECURITY.md) -- reporting a vulnerability.
 - [`ROADMAP.md`](ROADMAP.md) -- what is next, what is planned and what is unchecked.
 - [`docs/design.md`](docs/design.md) -- goals, non-goals and approach.
+- [`docs/assurance-case.md`](docs/assurance-case.md) -- the security assurance case and threat model.
 
 ## License
 

@@ -40,6 +40,10 @@ Include the affected version, the steps to reproduce and the impact you think it
 
 Dependency Review fails a pull request that adds a dependency with a high or critical known vulnerability or a license outside the allow-list. CodeQL fails it on a new alert of error severity or critical or high security severity. Gitleaks scans for secrets.
 
+### Adding a dependency
+
+A dependency is selected in an issue before the pull request: by whether the project can do without it, whether it is maintained, and whether its license is on the allow-list in `.github/workflows/dependency-review.yml`. It is obtained from the npm registry through the committed lockfile, which pins an exact version and an integrity hash, and CI installs it with a frozen lockfile. A package that needs an install script is allowed one only by name in `pnpm-workspace.yaml`. It is tracked by Dependabot, which proposes updates weekly after a cooldown, and by Dependency Review, which fails a pull request that adds a vulnerable or disallowed one. A tool used only in CI, like the deploy tool, gets its own directory under `tools/` with its own lockfile. How each dependency fits the threat model is in [`docs/assurance-case.md`](docs/assurance-case.md).
+
 ## Secrets
 
 These are the credentials the repository's automation uses. A credential lives only in GitHub's secret store, never in a file, a log, an issue or a message, and a workflow gets one only by name on the step that needs it. Only the two organization owners can create, replace or delete one.

@@ -15,6 +15,7 @@ export default {
     { src: "README.md", out: "index.html", group: "Start", label: "Overview" },
     { src: "GOVERNANCE.md", out: "GOVERNANCE.html", group: "Project", label: "Governance" },
     { src: "SECURITY.md", out: "SECURITY.html", group: "Security", label: "Security policy" },
+    { src: "docs/assurance-case.md", out: "assurance-case.html", group: "Security", label: "Assurance case" },
   ],
   exclude: [
     { glob: "design/README.md", reason: "the marker of the m3l-design copy, not reader-facing" },
