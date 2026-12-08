@@ -23,7 +23,8 @@
     "dist",
     "!dist/.tsbuildinfo",
     "!dist/vscode",
-    "!dist/ghostty"
+    "!dist/ghostty",
+    "!dist/iterm2"
   ],
   "scripts": {
     "build": "tsc -b tsconfig.build.json && tz build",

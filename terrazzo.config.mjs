@@ -16,9 +16,12 @@ const { vscodeThemePlugin } = await import(
 const { ghosttyThemePlugin } = await import(
   new URL("./dist/ghostty/plugin.js", import.meta.url).href
 );
+const { iterm2PresetPlugin } = await import(
+  new URL("./dist/iterm2/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
   outDir: "./dist/themes/",
-  plugins: [vscodeThemePlugin(), ghosttyThemePlugin()],
+  plugins: [vscodeThemePlugin(), ghosttyThemePlugin(), iterm2PresetPlugin()],
 });

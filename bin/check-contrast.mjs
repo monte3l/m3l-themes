@@ -9,13 +9,15 @@
  *   check reads whatever build is there: a stale build gives a stale result.
  * - the Ghostty text pairs (`GHOSTTY_TEXT_PAIRS`, tracker: M3L-207), on the
  *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
+ * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
+ *   the built presets in `dist/themes/iterm2/` (`lib/iterm2-colors.mjs`).
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench and Ghostty checks are skipped,
- * because the built themes come from the vendored tokens, not from that directory.
- * `--dist` names where the built themes, `vscode/workbench-colors.js` and
- * `ghostty/theme.js` are
+ * another one. With a directory the workbench, Ghostty and iTerm2 checks are
+ * skipped, because the built themes come from the vendored tokens, not from
+ * that directory. `--dist` names where the built themes,
+ * `vscode/workbench-colors.js`, `ghostty/theme.js` and `iterm2/preset.js` are
  * read from, and defaults to `dist/` at the repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
@@ -37,6 +39,7 @@ import {
   checkGhosttyContrast,
   parseGhosttyTheme,
 } from "./lib/ghostty-contrast.mjs";
+import { parseItermColors } from "./lib/iterm2-colors.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
 
 /** Prints `cannot check contrast: <reason>` and exits 2. */
@@ -103,6 +106,34 @@ async function loadBuiltGhostty() {
   return { themes, pairs: GHOSTTY_TEXT_PAIRS };
 }
 
+/** The built iTerm2 presets' colours and text pairs, from `distDir`. */
+async function loadBuiltIterm2() {
+  const colorsOf = async (variant) => {
+    const file = path.join(
+      distDir,
+      "themes",
+      "iterm2",
+      `m3l-${variant}.itermcolors`,
+    );
+    return parseItermColors(await readFile(file, "utf8"));
+  };
+  const themes = {
+    light: await colorsOf("light"),
+    dark: await colorsOf("dark"),
+  };
+  const module = path.join(distDir, "iterm2", "preset.js");
+  const { ITERM2_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (!Array.isArray(ITERM2_TEXT_PAIRS) || ITERM2_TEXT_PAIRS.length === 0) {
+    throw new Error(`${module} exports no ITERM2_TEXT_PAIRS`);
+  }
+  const pairs = ITERM2_TEXT_PAIRS.map(({ fg, bg, themes: only }) => ({
+    fg,
+    bg: [bg],
+    ...(only === undefined ? {} : { themes: only }),
+  }));
+  return { themes, pairs };
+}
+
 let syntax;
 try {
   syntax = checkSyntaxContrast(await loadThemes(dtcgDir));
@@ -134,7 +165,7 @@ if (dtcgArg === undefined) {
   }
 } else {
   process.stdout.write(
-    "workbench check skipped: the built themes come from the vendored tokens, not from the given directory\n",
+    "workbench check skipped, and the Ghostty and iTerm2 checks: the built themes come from the vendored tokens, not from the given directory\n",
   );
 }
 
@@ -162,6 +193,24 @@ if (dtcgArg === undefined) {
   }
 }
 
+let iterm2 = [];
+if (dtcgArg === undefined) {
+  let presets;
+  try {
+    presets = await loadBuiltIterm2();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    iterm2 = checkWorkbenchContrast(presets.themes, presets.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+}
+
 const syntaxLine = (r) =>
   `${r.theme.padEnd(5)} ${r.role.padEnd(11)} on ${r.surface}: ${r.fg} on ${r.bg} = ${r.ratio.toFixed(2)}:1`;
 const workbenchLine = (r) =>
@@ -171,6 +220,7 @@ const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
   { label: "ghostty", results: ghostty, line: workbenchLine },
+  { label: "iterm2", results: iterm2, line: workbenchLine },
 ].filter((set) => set.results.length > 0);
 
 let failed = false;
