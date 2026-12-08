@@ -33,4 +33,4 @@ Copy the m3l-design tokens by release tag, resolve them once through the DTCG re
 ## Open questions
 
 - **Is the publisher name `monte3l` free?** Settled when the publisher is created on the Marketplace.
-- **Icon themes.** A file and a product icon theme from the m3l-design glyph font, as [decision 0006](decisions/0006-icon-themes-from-the-glyph-font.md) proposes. Built once the vendored m3l-design has the glyph set.
+- **Icon themes.** A file and a product icon theme from the m3l-design glyph font, as [decision 0006](decisions/0006-icon-themes-from-the-glyph-font.md) records. Built once the vendored m3l-design has the glyph set.

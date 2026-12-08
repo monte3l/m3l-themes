@@ -1,6 +1,6 @@
 # File and product icon themes come from the m3l-design glyph font
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-08
 - **Deciders:** enri3l, giulmonte (tracker: M3L-58)
 
