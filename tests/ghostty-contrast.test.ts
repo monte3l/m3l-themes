@@ -7,6 +7,7 @@ import {
   checkGhosttyContrast,
   parseGhosttyTheme,
 } from "../bin/lib/ghostty-contrast.mjs";
+import { renderItermColors } from "../src/iterm2/preset.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const script = path.join(repoRoot, "bin", "check-contrast.mjs");
@@ -92,6 +93,33 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
         path.join(dir, "ghostty", "theme.js"),
         `export const GHOSTTY_TEXT_PAIRS = ${pairs};\n`,
       );
+      // A passing iTerm2 preset, so the iTerm2 check that runs after the
+      // Ghostty one does not stop the script.
+      await mkdir(path.join(dir, "iterm2"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "iterm2"), { recursive: true });
+      await writeFile(
+        path.join(dir, "iterm2", "preset.js"),
+        'export const ITERM2_TEXT_PAIRS = [{ fg: "Foreground Color", bg: "Background Color" }];\n',
+      );
+      for (const variant of ["light", "dark"]) {
+        await writeFile(
+          path.join(dir, "themes", "iterm2", `m3l-${variant}.itermcolors`),
+          renderItermColors({
+            "Foreground Color": "#000000",
+            "Background Color": "#ffffff",
+          }),
+        );
+      }
+      if (ghostty !== undefined) {
+        await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
+        for (const variant of ["light", "dark"]) {
+          await writeFile(
+            path.join(dir, "themes", "ghostty", `m3l-${variant}`),
+            ghostty,
+          );
+        }
+      }
+      // A passing Windows Terminal build, because that check runs last.
       await mkdir(path.join(dir, "themes", "windows-terminal"), {
         recursive: true,
       });
@@ -111,15 +139,6 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
         'export const WINDOWS_TERMINAL_TEXT_PAIRS = [{ fg: "foreground", bg: ["background"] }];\n' +
           'export const windowsTerminalSchemeName = (v) => v === "light" ? "M3L Light" : "M3L Dark";\n',
       );
-      if (ghostty !== undefined) {
-        await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
-        for (const variant of ["light", "dark"]) {
-          await writeFile(
-            path.join(dir, "themes", "ghostty", `m3l-${variant}`),
-            ghostty,
-          );
-        }
-      }
       body(dir);
     } finally {
       await rm(dir, { recursive: true, force: true });

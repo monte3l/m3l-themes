@@ -24,6 +24,7 @@
     "!dist/.tsbuildinfo",
     "!dist/vscode",
     "!dist/ghostty",
+    "!dist/iterm2",
     "!dist/windows-terminal"
   ],
   "scripts": {

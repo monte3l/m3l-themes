@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { renderItermColors } from "../src/iterm2/preset.js";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -76,6 +77,21 @@ async function runGate(fake: FakeDist): Promise<{
     await writeFile(
       path.join(dist, "ghostty", "theme.js"),
       'export const GHOSTTY_TEXT_PAIRS = [{ fg: "palette.1", bg: "background" }];\n',
+    );
+    await mkdir(path.join(dist, "themes", "iterm2"), { recursive: true });
+    await mkdir(path.join(dist, "iterm2"), { recursive: true });
+    for (const variant of ["light", "dark"]) {
+      await writeFile(
+        path.join(dist, "themes", "iterm2", `m3l-${variant}.itermcolors`),
+        renderItermColors({
+          "Foreground Color": "#000000",
+          "Background Color": "#ffffff",
+        }),
+      );
+    }
+    await writeFile(
+      path.join(dist, "iterm2", "preset.js"),
+      'export const ITERM2_TEXT_PAIRS = [{ fg: "Foreground Color", bg: "Background Color" }];\n',
     );
     const pairs = fake.pairs ?? [{ fg: "foreground", bg: ["background"] }];
     await writeFile(

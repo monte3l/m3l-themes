@@ -9,15 +9,17 @@
  *   check reads whatever build is there: a stale build gives a stale result.
  * - the Ghostty text pairs (`GHOSTTY_TEXT_PAIRS`, tracker: M3L-207), on the
  *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
+ * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
+ *   the built presets in `dist/themes/iterm2/` (`lib/iterm2-colors.mjs`).
  * - the Windows Terminal text pairs (`WINDOWS_TERMINAL_TEXT_PAIRS`, tracker:
  *   M3L-209), on the built schemes in `dist/themes/windows-terminal/m3l.json`.
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench, Ghostty and Windows Terminal
- * checks are skipped, because the built themes come from the vendored tokens,
- * not from that directory. `--dist` names where the built themes,
- * `vscode/workbench-colors.js`, `ghostty/theme.js` and
+ * another one. With a directory the workbench, Ghostty, iTerm2 and Windows
+ * Terminal checks are skipped, because the built themes come from the vendored
+ * tokens, not from that directory. `--dist` names where the built themes,
+ * `vscode/workbench-colors.js`, `ghostty/theme.js`, `iterm2/preset.js` and
  * `windows-terminal/scheme.js` are read from, and defaults to `dist/` at the
  * repository root.
  *
@@ -40,6 +42,7 @@ import {
   checkGhosttyContrast,
   parseGhosttyTheme,
 } from "./lib/ghostty-contrast.mjs";
+import { parseItermColors } from "./lib/iterm2-colors.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
 
 /** Prints `cannot check contrast: <reason>` and exits 2. */
@@ -106,30 +109,32 @@ async function loadBuiltGhostty() {
   return { themes, pairs: GHOSTTY_TEXT_PAIRS };
 }
 
-/** The built Windows Terminal schemes and their text pairs, from `distDir`. */
-async function loadBuiltWindowsTerminal() {
-  const file = path.join(distDir, "themes", "windows-terminal", "m3l.json");
-  const { schemes } = JSON.parse(await readFile(file, "utf8"));
-  if (!Array.isArray(schemes)) throw new Error(`${file} has no schemes array`);
-  const module = path.join(distDir, "windows-terminal", "scheme.js");
-  const { WINDOWS_TERMINAL_TEXT_PAIRS, windowsTerminalSchemeName } =
-    await import(pathToFileURL(module).href);
-  if (!Array.isArray(WINDOWS_TERMINAL_TEXT_PAIRS)) {
-    throw new Error(`${module} does not export WINDOWS_TERMINAL_TEXT_PAIRS`);
-  }
-  if (typeof windowsTerminalSchemeName !== "function") {
-    throw new Error(`${module} does not export windowsTerminalSchemeName`);
-  }
-  const schemeOf = (variant) => {
-    const name = windowsTerminalSchemeName(variant);
-    const found = schemes.filter((scheme) => scheme?.name === name);
-    if (found.length !== 1) {
-      throw new Error(`${file} has ${found.length} schemes named ${name}`);
-    }
-    return found[0];
+/** The built iTerm2 presets' colours and text pairs, from `distDir`. */
+async function loadBuiltIterm2() {
+  const colorsOf = async (variant) => {
+    const file = path.join(
+      distDir,
+      "themes",
+      "iterm2",
+      `m3l-${variant}.itermcolors`,
+    );
+    return parseItermColors(await readFile(file, "utf8"));
   };
-  const themes = { light: schemeOf("light"), dark: schemeOf("dark") };
-  return { themes, pairs: WINDOWS_TERMINAL_TEXT_PAIRS };
+  const themes = {
+    light: await colorsOf("light"),
+    dark: await colorsOf("dark"),
+  };
+  const module = path.join(distDir, "iterm2", "preset.js");
+  const { ITERM2_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (!Array.isArray(ITERM2_TEXT_PAIRS) || ITERM2_TEXT_PAIRS.length === 0) {
+    throw new Error(`${module} exports no ITERM2_TEXT_PAIRS`);
+  }
+  const pairs = ITERM2_TEXT_PAIRS.map(({ fg, bg, themes: only }) => ({
+    fg,
+    bg: [bg],
+    ...(only === undefined ? {} : { themes: only }),
+  }));
+  return { themes, pairs };
 }
 
 let syntax;
@@ -163,7 +168,7 @@ if (dtcgArg === undefined) {
   }
 } else {
   process.stdout.write(
-    "workbench check skipped: the built themes come from the vendored tokens, not from the given directory\n",
+    "workbench check skipped, and the Ghostty, iTerm2 and Windows Terminal checks: the built themes come from the vendored tokens, not from the given directory\n",
   );
 }
 
@@ -189,6 +194,50 @@ if (dtcgArg === undefined) {
       "; GHOSTTY_TEXT_PAIRS is empty or names no theme",
     );
   }
+}
+
+let iterm2 = [];
+if (dtcgArg === undefined) {
+  let presets;
+  try {
+    presets = await loadBuiltIterm2();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    iterm2 = checkWorkbenchContrast(presets.themes, presets.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+}
+
+/** The built Windows Terminal schemes and their text pairs, from `distDir`. */
+async function loadBuiltWindowsTerminal() {
+  const file = path.join(distDir, "themes", "windows-terminal", "m3l.json");
+  const { schemes } = JSON.parse(await readFile(file, "utf8"));
+  if (!Array.isArray(schemes)) throw new Error(`${file} has no schemes array`);
+  const module = path.join(distDir, "windows-terminal", "scheme.js");
+  const { WINDOWS_TERMINAL_TEXT_PAIRS, windowsTerminalSchemeName } =
+    await import(pathToFileURL(module).href);
+  if (!Array.isArray(WINDOWS_TERMINAL_TEXT_PAIRS)) {
+    throw new Error(`${module} does not export WINDOWS_TERMINAL_TEXT_PAIRS`);
+  }
+  if (typeof windowsTerminalSchemeName !== "function") {
+    throw new Error(`${module} does not export windowsTerminalSchemeName`);
+  }
+  const schemeOf = (variant) => {
+    const name = windowsTerminalSchemeName(variant);
+    const found = schemes.filter((scheme) => scheme?.name === name);
+    if (found.length !== 1) {
+      throw new Error(`${file} has ${found.length} schemes named ${name}`);
+    }
+    return found[0];
+  };
+  const themes = { light: schemeOf("light"), dark: schemeOf("dark") };
+  return { themes, pairs: WINDOWS_TERMINAL_TEXT_PAIRS };
 }
 
 let windowsTerminal = [];
@@ -224,6 +273,7 @@ const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
   { label: "ghostty", results: ghostty, line: workbenchLine },
+  { label: "iterm2", results: iterm2, line: workbenchLine },
   {
     label: "windows-terminal",
     results: windowsTerminal,
