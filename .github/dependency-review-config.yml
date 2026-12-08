@@ -22,6 +22,13 @@
 # typed-rest-client and xmlbuilder are MIT, and come in through vsce too: the
 # scan adds a licence from an extra file match (scancode-unknown,
 # scancode-unicode). Delete these if the project stops using vsce.
+#
+# ovsx publishes the same .vsix to Open VSX in release.yml's publish-vscode job
+# (decision 0003). It is EPL-2.0, a file-level copyleft licence. It is pinned in
+# tools/publish-vscode, installed with --ignore-scripts, only run in CI, and
+# nothing here modifies or ships it. The maintainers accepted those terms for
+# this run-only tool (tracker: M3L-53). Delete it if the project stops
+# publishing to Open VSX.
 allow-dependencies-licenses:
   - pkg:npm/%40img/sharp-libvips-darwin-arm64
   - pkg:npm/%40img/sharp-libvips-darwin-x64
@@ -61,3 +68,4 @@ allow-dependencies-licenses:
   - pkg:npm/%40vscode/vsce-sign-win32-x64
   - pkg:npm/typed-rest-client
   - pkg:npm/xmlbuilder
+  - pkg:npm/ovsx
