@@ -46,7 +46,7 @@ CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (
 
 ## Architecture & Decisions
 
-`src/index.ts` is the current public entry point (see the `exports` map in `package.json`). By convention, anything under `src/internal/` is private and is not re-exported from the entry point. No lint rule enforces this, so review for it.
+The npm package `@monte3l/themes` has no JavaScript entry point. Its public surface is the `exports` map in `package.json`: the two VS Code theme JSON files, which shiki also loads, and `package.json`. `files` ships `dist/themes/vscode` only. `release.yml` packs it in `pack` and stages it on npm in `publish`, and npm's trusted publisher is bound to that file name, so never rename or move it.
 
 ## Agent Operating Model
 

@@ -12,7 +12,7 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **shiki theme on npm.** The VS Code theme JSON, which the package already exports, published as a shiki theme for the code blocks on the `*.monte3l.com` sites. (tracker: M3L-50)
+- **shiki theme on npm.** The package `@monte3l/themes` ships the VS Code theme JSON for shiki, and `release.yml` publishes it through npm trusted publishing. Left to do: the first release, and one `*.monte3l.com` site that renders its code blocks with it. (tracker: M3L-50)
 
 ## Next 12 months
 

@@ -1,34 +1,39 @@
 {
-  "name": "m3l-themes",
+  "name": "@monte3l/themes",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Editor, terminal and code-block themes generated from the m3l-design tokens.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monte3l/m3l-themes.git"
+  },
+  "homepage": "https://github.com/monte3l/m3l-themes#readme",
+  "bugs": {
+    "url": "https://github.com/monte3l/m3l-themes/issues"
+  },
+  "keywords": [
+    "shiki",
+    "shiki-theme",
+    "vscode-theme",
+    "theme",
+    "monte3l"
+  ],
   "packageManager": "pnpm@12.8.1",
   "engines": {
     "node": ">=22.13"
   },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
     "./vscode/light.json": "./dist/themes/vscode/m3l-light.json",
-    "./vscode/dark.json": "./dist/themes/vscode/m3l-dark.json"
+    "./vscode/dark.json": "./dist/themes/vscode/m3l-dark.json",
+    "./package.json": "./package.json"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "!dist/.tsbuildinfo",
-    "!dist/vscode",
-    "!dist/ghostty",
-    "!dist/iterm2",
-    "!dist/zed",
-    "!dist/windows-terminal",
-    "!dist/jetbrains"
+    "dist/themes/vscode"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -b tsconfig.build.json && tz build",
     "package:vsix": "node bin/package-vsix.mjs",
@@ -67,6 +72,7 @@
     "lefthook": "^2.3.1",
     "prettier": "^3.10.2",
     "publint": "^0.3.24",
+    "shiki": "^4.6.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.0",
     "vitest": "^5.0.5"
