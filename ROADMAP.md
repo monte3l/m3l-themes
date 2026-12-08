@@ -12,7 +12,7 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It starts with the Terrazzo spike ([#10](https://github.com/monte3l/m3l-themes/issues/10)) and needs a source for syntax colours ([#11](https://github.com/monte3l/m3l-themes/issues/11)). (tracker: M3L-8, M3L-7, M3L-6)
+- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It is generated with Terrazzo ([decision 0001](docs/decisions/0001-generator-terrazzo.md)) and needs a source for syntax colours ([#11](https://github.com/monte3l/m3l-themes/issues/11)). (tracker: M3L-8, M3L-6)
 
 ## Next 12 months
 
@@ -35,11 +35,10 @@ The ports need the ANSI palette change in m3l-design (see Known limits). If it i
 
 ## Unverified
 
-| Claim                                                                                                              | Source                                                                                                                                                                                                                        | Date       |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Terrazzo reads `m3l.resolver.json` (DTCG 2025.10) and can generate every target from it                            | [Terrazzo resolver guide](https://terrazzo.app/docs/guides/resolvers/), which documents resolver support but was not run against this file. Checked in [#10](https://github.com/monte3l/m3l-themes/issues/10), tracker: M3L-7 | 2026-11-30 |
-| The Marketplace accepts Trusted Publishing from GitHub Actions through `vsce --azure-credential` (2.26.1 or later) | [Microsoft announcement](https://developer.microsoft.com/blog/trusted-publishing-visual-studio-marketplace/), not tried here. Open VSX publishing was not looked at (tracker: M3L-43)                                         | 2026-11-30 |
-| The publisher name `monte3l` is free on the VS Code Marketplace and Open VSX                                       | `docs/design.md`, open questions. Nobody has tried to create the publisher (tracker: M3L-44)                                                                                                                                  | 2026-11-30 |
+| Claim                                                                                                              | Source                                                                                                                                                                                | Date       |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| The Marketplace accepts Trusted Publishing from GitHub Actions through `vsce --azure-credential` (2.26.1 or later) | [Microsoft announcement](https://developer.microsoft.com/blog/trusted-publishing-visual-studio-marketplace/), not tried here. Open VSX publishing was not looked at (tracker: M3L-43) | 2026-11-30 |
+| The publisher name `monte3l` is free on the VS Code Marketplace and Open VSX                                       | `docs/design.md`, open questions. Nobody has tried to create the publisher (tracker: M3L-44)                                                                                          | 2026-11-30 |
 
 ## What this project will not do
 

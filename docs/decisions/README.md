@@ -11,4 +11,4 @@ says so, and the old one is marked superseded with a link forward.
 
 | Record | Status | Decision |
 | ------ | ------ | -------- |
-| Replace this row with the first record, or delete it | accepted | One line |
+| [0001](0001-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
