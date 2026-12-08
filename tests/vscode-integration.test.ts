@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { checkWorkbenchContrast } from "../bin/lib/workbench-contrast.mjs";
 import { paletteFromTokens } from "../src/vscode/palette.js";
 import {
+  SYNTAX_HIGHLIGHT_PAIRS,
   TEXT_PAIRS,
   WORKBENCH_COLORS,
   type TokenSource,
@@ -174,13 +175,13 @@ const ANSI: Readonly<Record<ThemeVariant, Record<string, string>>> = {
 /** Hand-pinned from the independent reference implementation. */
 const PINNED: Readonly<Record<ThemeVariant, Record<string, string>>> = {
   light: {
-    "editor.selectionBackground": "#69274647",
+    "editor.selectionBackground": "#6927461c",
     contrastBorder: "#e3dcde00",
     "widget.shadow": "#120e107a",
     "editor.background": "#fefcfd",
   },
   dark: {
-    "editor.selectionBackground": "#d1789e47",
+    "editor.selectionBackground": "#d1789e38",
     contrastBorder: "#3d363800",
     "widget.shadow": "#000000a3",
     "editor.background": "#120e10",
@@ -303,6 +304,31 @@ describe("the workbench text gate", () => {
       TEXT_PAIRS,
     );
     expect(results).toHaveLength(820);
+    expect(results.filter((result) => !result.pass)).toEqual([]);
+  });
+});
+
+describe("the syntax highlight gate (decision 0007)", () => {
+  it("passes every syntax role on every highlight, in both themes", () => {
+    const [light, dark] = THEME_VARIANTS.map((variant) => {
+      const theme = buildVscodeTheme(
+        paletteFromTokens(resolver.apply({ theme: variant })),
+        variant,
+      );
+      const syntax = Object.fromEntries(
+        theme.tokenColors.flatMap((rule) =>
+          rule.name !== undefined && rule.settings.foreground !== undefined
+            ? [[`syntax.${rule.name}`, rule.settings.foreground]]
+            : [],
+        ),
+      );
+      return { ...theme.colors, ...syntax };
+    });
+    const results = checkWorkbenchContrast(
+      { light: light ?? {}, dark: dark ?? {} },
+      SYNTAX_HIGHLIGHT_PAIRS,
+    );
+    expect(results).toHaveLength(SYNTAX_HIGHLIGHT_PAIRS.length * 2);
     expect(results.filter((result) => !result.pass)).toEqual([]);
   });
 });

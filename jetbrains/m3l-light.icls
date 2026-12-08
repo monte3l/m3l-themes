@@ -1,15 +1,15 @@
 <scheme name="M3L Light" version="142" parent_scheme="Default">
   <colors>
     <option name="CARET_COLOR" value="692746" />
-    <option name="CARET_ROW_COLOR" value="f3f0f1" />
+    <option name="CARET_ROW_COLOR" value="f7f4f5" />
     <option name="CONSOLE_BACKGROUND_KEY" value="fefcfd" />
     <option name="GUTTER_BACKGROUND" value="fefcfd" />
     <option name="INDENT_GUIDE" value="ece6e8" />
     <option name="SELECTED_INDENT_GUIDE" value="e3dcde" />
     <option name="LINE_NUMBERS_COLOR" value="6f6669" />
     <option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="1a1617" />
-    <option name="SELECTION_BACKGROUND" value="d5c1ca" />
-    <option name="SELECTION_BACKGROUND_INACTIVE" value="e6dae0" />
+    <option name="SELECTION_BACKGROUND" value="eee5e9" />
+    <option name="SELECTION_BACKGROUND_INACTIVE" value="eee5e9" />
     <option name="WHITESPACES" value="b6b1b3" />
     <option name="RIGHT_MARGIN_COLOR" value="ece6e8" />
     <option name="ADDED_LINES_COLOR" value="25984d" />
@@ -238,32 +238,35 @@
     </option>
     <option name="IDENTIFIER_UNDER_CARET_ATTRIBUTES">
       <value>
-        <option name="BACKGROUND" value="e2ebf5" />
+        <option name="BACKGROUND" value="e9eff7" />
       </value>
     </option>
     <option name="WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES">
       <value>
-        <option name="BACKGROUND" value="d0e0ef" />
+        <option name="BACKGROUND" value="e9eff7" />
       </value>
     </option>
     <option name="SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="1a1617" />
         <option name="BACKGROUND" value="f0e1ce" />
       </value>
     </option>
     <option name="WRITE_SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="1a1617" />
         <option name="BACKGROUND" value="f0e1ce" />
       </value>
     </option>
     <option name="TEXT_SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="1a1617" />
         <option name="BACKGROUND" value="e2c69e" />
       </value>
     </option>
     <option name="MATCHED_BRACE_ATTRIBUTES">
       <value>
-        <option name="BACKGROUND" value="ece2e7" />
+        <option name="BACKGROUND" value="f3edf0" />
       </value>
     </option>
     <option name="CONSOLE_NORMAL_OUTPUT">

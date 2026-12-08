@@ -4,6 +4,7 @@
  * contrast gate checks. The key list is `vscode/color-keys.json`, copied from
  * the VS Code theme colour reference.
  */
+import { SYNTAX_ROLE_NAMES } from "./syntax.js";
 import type { ThemeVariant } from "./theme.js";
 
 /**
@@ -26,19 +27,38 @@ export type TokenSource =
   | { readonly mix: readonly [TokenSource, TokenSource] };
 
 /**
+ * The alpha of a translucent {@link WorkbenchColor}: one value in `[0, 1]`
+ * for both theme variants, or one per variant. A highlight that syntax
+ * colours sit on takes one per variant when the two themes cap it at
+ * different strengths (decision 0007, tracker: M3L-223).
+ *
+ * @example
+ * ```ts
+ * import type { WorkbenchAlpha } from "./workbench-colors.js";
+ *
+ * const selection: WorkbenchAlpha = { light: 0.11, dark: 0.22 };
+ * ```
+ */
+export type WorkbenchAlpha =
+  number | { readonly light: number; readonly dark: number };
+
+/**
  * One {@link WORKBENCH_COLORS} entry: a bare token id, or a
- * {@link TokenSource} with an optional alpha in `[0, 1]` that multiplies the
- * token's own alpha.
+ * {@link TokenSource} with an optional {@link WorkbenchAlpha} that multiplies
+ * the token's own alpha.
  *
  * @example
  * ```ts
  * import type { WorkbenchColor } from "./workbench-colors.js";
  *
- * const selection: WorkbenchColor = { token: "color.accent.default", alpha: 0.28 };
+ * const selection: WorkbenchColor = {
+ *   token: "color.accent.default",
+ *   alpha: { light: 0.11, dark: 0.22 },
+ * };
  * ```
  */
 export type WorkbenchColor =
-  string | { readonly token: TokenSource; readonly alpha?: number };
+  string | { readonly token: TokenSource; readonly alpha?: WorkbenchAlpha };
 
 /**
  * A text colour and the background it sits on, checked at 4.5:1.
@@ -380,15 +400,18 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "editorMultiCursor.secondary.background": "color.surface.default",
   "editor.placeholder.foreground": "color.text.tertiary",
   "editor.compositionBorder": "color.text.primary",
-  "editor.selectionBackground": { token: "color.accent.default", alpha: 0.28 },
+  "editor.selectionBackground": {
+    token: "color.accent.default",
+    alpha: { light: 0.11, dark: 0.22 },
+  },
   "editor.selectionForeground": "color.text.primary",
   "editor.inactiveSelectionBackground": {
     token: "color.accent.default",
-    alpha: 0.16,
+    alpha: { light: 0.11, dark: 0.16 },
   },
   "editor.selectionHighlightBackground": {
     token: "color.accent.default",
-    alpha: 0.12,
+    alpha: { light: 0.11, dark: 0.12 },
   },
   "editor.selectionHighlightBorder": {
     token: "color.accent.default",
@@ -396,12 +419,12 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "editor.wordHighlightBackground": {
     token: "color.status.info.border",
-    alpha: 0.12,
+    alpha: { light: 0.09, dark: 0.12 },
   },
   "editor.wordHighlightBorder": { token: "color.accent.default", alpha: 0 },
   "editor.wordHighlightStrongBackground": {
     token: "color.status.info.border",
-    alpha: 0.2,
+    alpha: { light: 0.09, dark: 0.15 },
   },
   "editor.wordHighlightStrongBorder": {
     token: "color.accent.default",
@@ -409,7 +432,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "editor.wordHighlightTextBackground": {
     token: "color.text.tertiary",
-    alpha: 0.12,
+    alpha: { light: 0.09, dark: 0.12 },
   },
   "editor.wordHighlightTextBorder": { token: "color.accent.default", alpha: 0 },
   "editor.findMatchBackground": {
@@ -444,15 +467,15 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "searchEditor.textInputBorder": "input.border",
   "editor.hoverHighlightBackground": {
     token: "color.status.info.border",
-    alpha: 0.12,
+    alpha: { light: 0.09, dark: 0.12 },
   },
   "editor.lineHighlightBackground": {
     token: "color.text.tertiary",
-    alpha: 0.08,
+    alpha: 0.05,
   },
   "editor.inactiveLineHighlightBackground": {
     token: "color.text.tertiary",
-    alpha: 0.05,
+    alpha: 0.03,
   },
   "editor.lineHighlightBorder": { token: "color.accent.default", alpha: 0 },
   "editorUnicodeHighlight.border": "color.status.warning.border",
@@ -463,12 +486,12 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "editorLink.activeForeground": "link.fg",
   "editor.rangeHighlightBackground": {
     token: "color.text.tertiary",
-    alpha: 0.1,
+    alpha: { light: 0.09, dark: 0.1 },
   },
   "editor.rangeHighlightBorder": { token: "color.accent.default", alpha: 0 },
   "editor.symbolHighlightBackground": {
     token: "color.status.warning.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.12 },
   },
   "editor.symbolHighlightBorder": { token: "color.accent.default", alpha: 0 },
   "editorWhitespace.foreground": { token: "color.text.tertiary", alpha: 0.5 },
@@ -501,7 +524,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "editorRuler.foreground": "color.border.subtle",
   "editor.linkedEditingBackground": {
     token: "color.accent.default",
-    alpha: 0.12,
+    alpha: { light: 0.07, dark: 0.12 },
   },
   "editorCodeLens.foreground": "color.text.tertiary",
   "editorLightBulb.foreground": "color.status.warning.border",
@@ -509,7 +532,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "editorLightBulbAi.foreground": "color.accent.default",
   "editorBracketMatch.background": {
     token: "color.accent.default",
-    alpha: 0.12,
+    alpha: { light: 0.07, dark: 0.12 },
   },
   "editorBracketMatch.border": { token: "color.accent.default", alpha: 0.6 },
   "editorBracketMatch.foreground": "color.text.primary",
@@ -665,7 +688,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "editorCommentsWidget.rangeActiveBackground": {
     token: "color.accent.default",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.2 },
   },
   "editorCommentsWidget.replyInputBackground": "input.bg",
   "inlineEdit.gutterIndicator.primaryBorder": "color.accent.default",
@@ -696,7 +719,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "inlineEdit.originalChangedTextBackground": {
     token: "color.status.danger.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.2 },
   },
   "inlineEdit.modifiedChangedLineBackground": {
     token: "color.status.success.border",
@@ -704,7 +727,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "inlineEdit.modifiedChangedTextBackground": {
     token: "color.status.success.border",
-    alpha: 0.2,
+    alpha: { light: 0.16, dark: 0.17 },
   },
   "inlineEdit.originalBorder": "color.status.danger.border",
   "inlineEdit.modifiedBorder": "color.status.success.border",
@@ -713,23 +736,23 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   // Diff editor colors
   "diffEditor.insertedTextBackground": {
     token: "color.status.success.border",
-    alpha: 0.2,
+    alpha: 0.09,
   },
   "diffEditor.insertedTextBorder": { token: "color.accent.default", alpha: 0 },
   "diffEditor.removedTextBackground": {
     token: "color.status.danger.border",
-    alpha: 0.2,
+    alpha: { light: 0.06, dark: 0.17 },
   },
   "diffEditor.removedTextBorder": { token: "color.accent.default", alpha: 0 },
   "diffEditor.border": "color.border.default",
   "diffEditor.diagonalFill": { token: "color.text.tertiary", alpha: 0.2 },
   "diffEditor.insertedLineBackground": {
     token: "color.status.success.border",
-    alpha: 0.1,
+    alpha: 0.08,
   },
   "diffEditor.removedLineBackground": {
     token: "color.status.danger.border",
-    alpha: 0.1,
+    alpha: { light: 0.05, dark: 0.1 },
   },
   "diffEditorGutter.insertedLineBackground": {
     token: "color.status.success.border",
@@ -816,9 +839,12 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "inlineChatInput.background": "input.bg",
   "inlineChatDiff.inserted": {
     token: "color.status.success.border",
-    alpha: 0.2,
+    alpha: { light: 0.16, dark: 0.17 },
   },
-  "inlineChatDiff.removed": { token: "color.status.danger.border", alpha: 0.2 },
+  "inlineChatDiff.removed": {
+    token: "color.status.danger.border",
+    alpha: { light: 0.11, dark: 0.2 },
+  },
   // Panel Chat colors
   "interactive.activeCodeBorder": "color.accent.default",
   "interactive.inactiveCodeBorder": "color.border.default",
@@ -865,7 +891,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "peekViewEditorGutter.background": "color.surface.subtle",
   "peekViewEditor.matchHighlightBackground": {
     token: "color.status.warning.border",
-    alpha: 0.2,
+    alpha: { light: 0.16, dark: 0.15 },
   },
   "peekViewEditor.matchHighlightBorder": {
     token: "color.accent.default",
@@ -888,7 +914,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   // Merge conflicts colors
   "merge.currentHeaderBackground": {
     token: "color.status.success.border",
-    alpha: 0.3,
+    alpha: { light: 0.16, dark: 0.17 },
   },
   "merge.currentContentBackground": {
     token: "color.status.success.border",
@@ -896,7 +922,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "merge.incomingHeaderBackground": {
     token: "color.status.info.border",
-    alpha: 0.3,
+    alpha: { light: 0.13, dark: 0.2 },
   },
   "merge.incomingContentBackground": {
     token: "color.status.info.border",
@@ -904,7 +930,10 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "merge.border": "color.border.default",
   "merge.commonContentBackground": { token: "color.text.tertiary", alpha: 0.1 },
-  "merge.commonHeaderBackground": { token: "color.text.tertiary", alpha: 0.3 },
+  "merge.commonHeaderBackground": {
+    token: "color.text.tertiary",
+    alpha: { light: 0.14, dark: 0.2 },
+  },
   "editorOverviewRuler.currentContentForeground": "color.status.success.border",
   "editorOverviewRuler.incomingContentForeground": "color.status.info.border",
   "editorOverviewRuler.commonContentForeground": "color.text.tertiary",
@@ -916,7 +945,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "mergeEditor.change.word.background": {
     token: "color.status.info.border",
-    alpha: 0.2,
+    alpha: { light: 0.13, dark: 0.2 },
   },
   "mergeEditor.conflict.unhandledUnfocused.border": {
     token: "color.status.warning.border",
@@ -942,7 +971,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "mergeEditor.changeBase.word.background": {
     token: "color.status.danger.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.2 },
   },
   "mergeEditor.conflict.input1.background": {
     token: "color.status.success.border",
@@ -1223,11 +1252,11 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   "debugToolBar.border": "color.border.default",
   "editor.stackFrameHighlightBackground": {
     token: "color.status.warning.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.12 },
   },
   "editor.focusedStackFrameHighlightBackground": {
     token: "color.status.success.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.13 },
   },
   "editor.inlineValuesForeground": "color.text.tertiary",
   "editor.inlineValuesBackground": {
@@ -1298,7 +1327,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   },
   "testing.uncoveredBranchBackground": {
     token: "color.status.danger.border",
-    alpha: 0.2,
+    alpha: { light: 0.11, dark: 0.2 },
   },
   "testing.uncoveredBackground": {
     token: "color.status.danger.border",
@@ -1386,7 +1415,7 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
   // Snippets colors
   "editor.snippetTabstopHighlightBackground": {
     token: "color.accent.default",
-    alpha: 0.12,
+    alpha: { light: 0.07, dark: 0.12 },
   },
   "editor.snippetTabstopHighlightBorder": {
     token: "color.accent.default",
@@ -2715,3 +2744,72 @@ export const TEXT_PAIRS: readonly TextPair[] = [
   },
   { fg: "titleBar.activeForeground", bg: ["agentStatusIndicator.background"] },
 ];
+
+/**
+ * The highlights VS Code paints over the caret line: the caret can sit on a
+ * word, bracket, tab stop or debug frame, so these are checked on top of
+ * `editor.lineHighlightBackground` as well as on the plain editor.
+ */
+const CARET_LINE_HIGHLIGHTS = [
+  "editor.wordHighlightBackground",
+  "editor.wordHighlightStrongBackground",
+  "editor.wordHighlightTextBackground",
+  "editorBracketMatch.background",
+  "editor.linkedEditingBackground",
+  "editor.snippetTabstopHighlightBackground",
+  "editor.symbolHighlightBackground",
+  "editor.rangeHighlightBackground",
+  "editor.hoverHighlightBackground",
+  "editor.stackFrameHighlightBackground",
+  "editor.focusedStackFrameHighlightBackground",
+] as const;
+
+/**
+ * The highlight whose text VS Code repaints with its own foreground
+ * (`editor.findMatchHighlightForeground`), so syntax colours never sit on it.
+ */
+const REPAINTED_HIGHLIGHTS: ReadonlySet<string> = new Set([
+  "editor.findMatchHighlightBackground",
+]);
+
+/**
+ * Every background stack the editor draws under code that keeps its syntax
+ * colours: each highlight `TEXT_PAIRS` checks `editor.foreground` on, less
+ * the ones VS Code repaints, plus the caret-line highlights over the caret
+ * line.
+ */
+const SYNTAX_HIGHLIGHT_STACKS: readonly TextPair["bg"][] = [
+  ...TEXT_PAIRS.filter(
+    ({ fg, bg }) =>
+      fg === "editor.foreground" &&
+      bg.length > 1 &&
+      bg[0] === "editor.background" &&
+      !bg.some((key) => REPAINTED_HIGHLIGHTS.has(key)),
+  ).map(({ bg }) => bg),
+  ...CARET_LINE_HIGHLIGHTS.map((key): TextPair["bg"] => [
+    "editor.background",
+    "editor.lineHighlightBackground",
+    key,
+  ]),
+];
+
+/**
+ * Every syntax role on every highlight it can sit on (decision 0007,
+ * tracker: M3L-223). A pair's `fg` is `syntax.<role>`: the foreground of the
+ * built theme's `tokenColors` rule named after the role, which the contrast
+ * gate reads next to the workbench colours.
+ *
+ * @example
+ * ```ts
+ * import { SYNTAX_HIGHLIGHT_PAIRS } from "./workbench-colors.js";
+ *
+ * SYNTAX_HIGHLIGHT_PAIRS.some(
+ *   ({ fg, bg }) =>
+ *     fg === "syntax.comment" && bg.includes("editor.selectionBackground"),
+ * ); // true
+ * ```
+ */
+export const SYNTAX_HIGHLIGHT_PAIRS: readonly TextPair[] =
+  SYNTAX_ROLE_NAMES.flatMap((role) =>
+    SYNTAX_HIGHLIGHT_STACKS.map((bg) => ({ fg: `syntax.${role}`, bg })),
+  );

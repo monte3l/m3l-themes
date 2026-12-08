@@ -5,7 +5,7 @@
  * JetBrains reads the same values instead of mapping the tokens a second
  * time.
  */
-import type { SyntaxRole } from "../vscode/syntax.js";
+import { SYNTAX_ROLE_NAMES, type SyntaxRole } from "../vscode/syntax.js";
 import {
   themeName,
   type ThemeVariant,
@@ -132,6 +132,19 @@ const keyBackground = (key: string): JetbrainsAttribute => ({
 });
 
 /**
+ * A search-match attribute: VS Code repaints the text of a find match with
+ * its own foreground, so the scheme does too, and syntax colours never sit
+ * on the stronger match background (decision 0007, tracker: M3L-223).
+ */
+const keyMatch = (
+  background: string,
+  foreground: string,
+): JetbrainsAttribute => ({
+  foreground: { key: foreground },
+  background: { key: background },
+});
+
+/**
  * The sixteen JetBrains console slots and the VS Code ANSI keys, in ANSI
  * order. JetBrains names ANSI 7 `GRAY`, ANSI 8 `DARKGRAY` and ANSI 15 `WHITE`.
  */
@@ -234,13 +247,18 @@ export const JETBRAINS_ATTRIBUTES: Readonly<
   WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES: keyBackground(
     "editor.wordHighlightStrongBackground",
   ),
-  SEARCH_RESULT_ATTRIBUTES: keyBackground(
+  SEARCH_RESULT_ATTRIBUTES: keyMatch(
     "editor.findMatchHighlightBackground",
+    "editor.findMatchHighlightForeground",
   ),
-  WRITE_SEARCH_RESULT_ATTRIBUTES: keyBackground(
+  WRITE_SEARCH_RESULT_ATTRIBUTES: keyMatch(
     "editor.findMatchHighlightBackground",
+    "editor.findMatchHighlightForeground",
   ),
-  TEXT_SEARCH_RESULT_ATTRIBUTES: keyBackground("editor.findMatchBackground"),
+  TEXT_SEARCH_RESULT_ATTRIBUTES: keyMatch(
+    "editor.findMatchBackground",
+    "editor.findMatchForeground",
+  ),
   MATCHED_BRACE_ATTRIBUTES: keyBackground("editorBracketMatch.background"),
   CONSOLE_NORMAL_OUTPUT: keyText("terminal.foreground"),
   CONSOLE_ERROR_OUTPUT: keyText("terminal.ansiRed"),
@@ -535,10 +553,11 @@ export interface JetbrainsTextPair {
 }
 
 /**
- * The backgrounds the editor draws under text to highlight it. Only the
- * editor text colour is checked on them, the same scope as the VS Code
- * `TEXT_PAIRS`, which checks `editor.foreground` on each highlight and not
- * the syntax colours.
+ * The backgrounds the editor draws under text to highlight it. The editor
+ * text colour is checked on each, and so is every syntax role on each one
+ * whose attribute sets no foreground of its own (decision 0007, tracker:
+ * M3L-223). Scheme colours are opaque, so a highlight replaces the caret row
+ * under it rather than stacking on it.
  */
 const HIGHLIGHT_BACKGROUNDS = [
   "CARET_ROW_COLOR",
@@ -558,11 +577,34 @@ const BACKGROUND_SIDE: Readonly<Record<ThemeVariant, readonly string[]>> = {
   dark: ["CONSOLE_BLACK_OUTPUT"],
 };
 
+/** The attribute that carries each syntax role's colour, one per role. */
+const ROLE_ATTRIBUTES: readonly string[] = SYNTAX_ROLE_NAMES.map((role) => {
+  const found = Object.entries(JETBRAINS_ATTRIBUTES).find(
+    ([, attribute]) =>
+      attribute.foreground !== undefined &&
+      "role" in attribute.foreground &&
+      attribute.foreground.role === role,
+  );
+  if (found === undefined) {
+    throw new Error(`no JetBrains attribute carries the ${role} role`);
+  }
+  return found[0];
+});
+
+/** Whether a highlight background's attribute paints its own text colour. */
+function repaintsText(background: string): boolean {
+  const [name] = background.split(".");
+  return (
+    name !== undefined && JETBRAINS_ATTRIBUTES[name]?.foreground !== undefined
+  );
+}
+
 /**
  * The text pairs every scheme must pass at 4.5:1: each non-console
- * foreground on the editor background, the editor text colour on each
- * highlight background (the same scope as the VS Code `TEXT_PAIRS`: syntax
- * colours are not checked on highlights), the line numbers on the gutter,
+ * foreground on the editor background (on its own background, for an
+ * attribute that sets one), the editor text colour and every syntax role on
+ * each highlight background that keeps syntax colours, the line numbers on
+ * the gutter,
  * and the console outputs on the console background. A console ANSI slot on
  * the text side
  * is checked on the console background; one on the background side is
@@ -581,8 +623,17 @@ export const JETBRAINS_TEXT_PAIRS: readonly JetbrainsTextPair[] = [
       ([name, attribute]) =>
         !name.startsWith("CONSOLE_") && attribute.foreground !== undefined,
     )
-    .map(([name]) => ({ fg: `${name}.FOREGROUND`, bg: "TEXT.BACKGROUND" })),
+    .map(([name, attribute]) => ({
+      fg: `${name}.FOREGROUND`,
+      bg:
+        attribute.background === undefined
+          ? "TEXT.BACKGROUND"
+          : `${name}.BACKGROUND`,
+    })),
   ...HIGHLIGHT_BACKGROUNDS.map((bg) => ({ fg: "TEXT.FOREGROUND", bg })),
+  ...HIGHLIGHT_BACKGROUNDS.filter((bg) => !repaintsText(bg)).flatMap((bg) =>
+    ROLE_ATTRIBUTES.map((name) => ({ fg: `${name}.FOREGROUND`, bg })),
+  ),
   { fg: "LINE_NUMBERS_COLOR", bg: "GUTTER_BACKGROUND" },
   { fg: "LINE_NUMBER_ON_CARET_ROW_COLOR", bg: "GUTTER_BACKGROUND" },
   ...[

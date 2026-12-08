@@ -146,7 +146,7 @@ describe("ZED_PLAYERS", () => {
       expect(ZED_PLAYERS[i + 1]).toEqual({
         cursor: { color: token },
         background: { color: token },
-        selection: { color: { token, alpha: 0.28 } },
+        selection: { color: { token, alpha: { light: 0.11, dark: 0.17 } } },
       });
     });
   });
@@ -167,7 +167,46 @@ describe("ZED_TEXT_PAIRS", () => {
   const known = new Set([
     ...Object.keys(ZED_COLORS),
     ...Object.keys(ZED_SYNTAX).map((n) => `syntax.${n}`),
+    ...ZED_PLAYERS.flatMap((_, i) =>
+      ["cursor", "background", "selection"].map(
+        (f) => `players.${String(i)}.${f}`,
+      ),
+    ),
   ]);
+
+  it("checks every syntax colour on every code highlight, over the active line too, and on every player selection", () => {
+    const highlights = [
+      "editor.highlighted_line.background",
+      "editor.document_highlight.read_background",
+      "editor.document_highlight.write_background",
+      "editor.document_highlight.bracket_background",
+      "editor.debugger_active_line.background",
+      "search.match_background",
+      "search.active_match_background",
+    ];
+    const stacks = [
+      ...highlights.flatMap((key) => [
+        ["editor.background", key],
+        ["editor.background", "editor.active_line.background", key],
+      ]),
+      ...ZED_PLAYERS.map((_, i) => [
+        "editor.background",
+        `players.${String(i)}.selection`,
+      ]),
+    ];
+    for (const name of Object.keys(ZED_SYNTAX)) {
+      for (const stack of stacks) {
+        expect(
+          ZED_TEXT_PAIRS.some(
+            (p) =>
+              p.fg === `syntax.${name}` &&
+              p.bg.join(" + ") === stack.join(" + "),
+          ),
+          `syntax.${name} on ${stack.join(" + ")}`,
+        ).toBe(true);
+      }
+    }
+  });
 
   it("names only keys the built theme has", () => {
     for (const pair of ZED_TEXT_PAIRS) {
@@ -267,7 +306,7 @@ describe("buildZedTheme", () => {
       background: string;
       selection: string;
     }[];
-    expect(players[0]?.selection).toBe("#692746" + "47");
+    expect(players[0]?.selection).toBe("#692746" + "1c");
   });
 
   it("writes one player per ZED_PLAYERS entry, the first from the accent", () => {
@@ -290,7 +329,7 @@ describe("buildZedTheme", () => {
     expect(players[1]).toEqual({
       cursor: "#065da0",
       background: "#065da0",
-      selection: "#065da047",
+      selection: "#065da01c",
     });
   });
 

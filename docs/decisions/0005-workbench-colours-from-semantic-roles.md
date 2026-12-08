@@ -62,7 +62,10 @@ The rules, applied the same way in both themes:
 | Terminal ANSI colours                                                                                   | Decision 0004, slot for slot                                                                 |
 | High-contrast-only keys (`contrastBorder`, `contrastActiveBorder`) and borders the design does not draw | Fully transparent                                                                            |
 
-The alphas, all on the accent, a status border or `color-text-tertiary`:
+The alphas, all on the accent, a status border or `color-text-tertiary`.
+[Decision 0007](0007-highlights-capped-for-syntax-colours.md) caps each
+highlight that code sits under, per theme, so the syntax colours pass on it:
+those values in `src/vscode/workbench-colors.ts` are lower than this table.
 
 | Use                                                  |            Alpha |
 | ---------------------------------------------------- | ---------------: |

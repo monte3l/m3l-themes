@@ -7,6 +7,10 @@
  * - the VS Code workbench text pairs (`TEXT_PAIRS`), on the built themes in
  *   `dist/` (`lib/workbench-contrast.mjs`), so run `pnpm build` first. The
  *   check reads whatever build is there: a stale build gives a stale result.
+ * - every VS Code syntax colour on every highlight it can sit on
+ *   (`SYNTAX_HIGHLIGHT_PAIRS`, decision 0007, tracker: M3L-223), as the
+ *   "vscode-syntax" set: `syntax.<role>` reads the built theme's
+ *   `tokenColors` rule named after the role.
  * - the Ghostty text pairs (`GHOSTTY_TEXT_PAIRS`, tracker: M3L-207), on the
  *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
  * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
@@ -31,7 +35,8 @@
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
- * or there were no workbench, Ghostty, Zed or Windows Terminal pairs to check.
+ * or there were no workbench, syntax highlight, Ghostty, Zed or Windows
+ * Terminal pairs to check.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -80,26 +85,45 @@ const root = repoRoot();
 const dtcgDir = dtcgArg ?? path.join(root, "design", "source", "dtcg");
 const distDir = path.resolve(args.values.dist ?? path.join(root, "dist"));
 
-/** The built themes' workbench colours and the text pairs, from `distDir`. */
+/**
+ * The built themes' workbench colours, with each `tokenColors` rule's
+ * foreground added as `syntax.<rule name>`, and the workbench and syntax
+ * highlight text pairs, from `distDir`.
+ */
 async function loadBuiltWorkbench() {
   const colorsOf = async (variant) => {
     const file = path.join(distDir, "themes", "vscode", `m3l-${variant}.json`);
-    const { colors } = JSON.parse(await readFile(file, "utf8"));
+    const { colors, tokenColors } = JSON.parse(await readFile(file, "utf8"));
     if (colors === null || typeof colors !== "object") {
       throw new Error(`${file} has no colors object`);
     }
-    return colors;
+    if (!Array.isArray(tokenColors)) {
+      throw new Error(`${file} has no tokenColors array`);
+    }
+    const syntax = {};
+    for (const rule of tokenColors) {
+      const foreground = rule?.settings?.foreground;
+      if (typeof rule?.name === "string" && typeof foreground === "string") {
+        syntax[`syntax.${rule.name}`] = foreground;
+      }
+    }
+    return { ...colors, ...syntax };
   };
   const themes = {
     light: await colorsOf("light"),
     dark: await colorsOf("dark"),
   };
   const module = path.join(distDir, "vscode", "workbench-colors.js");
-  const { TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  const { TEXT_PAIRS, SYNTAX_HIGHLIGHT_PAIRS } = await import(
+    pathToFileURL(module).href
+  );
   if (!Array.isArray(TEXT_PAIRS)) {
     throw new Error(`${module} does not export TEXT_PAIRS`);
   }
-  return { themes, pairs: TEXT_PAIRS };
+  if (!Array.isArray(SYNTAX_HIGHLIGHT_PAIRS)) {
+    throw new Error(`${module} does not export SYNTAX_HIGHLIGHT_PAIRS`);
+  }
+  return { themes, pairs: TEXT_PAIRS, syntaxPairs: SYNTAX_HIGHLIGHT_PAIRS };
 }
 
 /** The built Ghostty themes and their text pairs, from `distDir`. */
@@ -165,6 +189,7 @@ try {
 }
 
 let workbench = [];
+let vscodeSyntax = [];
 if (dtcgArg === undefined) {
   let built;
   try {
@@ -177,6 +202,7 @@ if (dtcgArg === undefined) {
   }
   try {
     workbench = checkWorkbenchContrast(built.themes, built.pairs);
+    vscodeSyntax = checkWorkbenchContrast(built.themes, built.syntaxPairs);
   } catch (error) {
     cannotCheck(error);
   }
@@ -184,6 +210,12 @@ if (dtcgArg === undefined) {
     cannotCheck(
       `no workbench text pairs to check in ${distDir}`,
       "; TEXT_PAIRS is empty or names no theme",
+    );
+  }
+  if (vscodeSyntax.length === 0) {
+    cannotCheck(
+      `no syntax highlight pairs to check in ${distDir}`,
+      "; SYNTAX_HIGHLIGHT_PAIRS is empty or names no theme",
     );
   }
 } else {
@@ -365,6 +397,7 @@ const workbenchLine = (r) =>
 const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
+  { label: "vscode-syntax", results: vscodeSyntax, line: workbenchLine },
   { label: "ghostty", results: ghostty, line: workbenchLine },
   { label: "iterm2", results: iterm2, line: workbenchLine },
   { label: "zed", results: zed, line: workbenchLine },

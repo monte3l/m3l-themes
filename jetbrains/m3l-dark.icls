@@ -1,14 +1,14 @@
 <scheme name="M3L Dark" version="142" parent_scheme="Darcula">
   <colors>
     <option name="CARET_COLOR" value="d1789e" />
-    <option name="CARET_ROW_COLOR" value="1e1a1c" />
+    <option name="CARET_ROW_COLOR" value="1a1618" />
     <option name="CONSOLE_BACKGROUND_KEY" value="120e10" />
     <option name="GUTTER_BACKGROUND" value="120e10" />
     <option name="INDENT_GUIDE" value="30292c" />
     <option name="SELECTED_INDENT_GUIDE" value="3d3638" />
     <option name="LINE_NUMBERS_COLOR" value="aba2a5" />
     <option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="faf5f7" />
-    <option name="SELECTION_BACKGROUND" value="472c38" />
+    <option name="SELECTION_BACKGROUND" value="3c252f" />
     <option name="SELECTION_BACKGROUND_INACTIVE" value="311f27" />
     <option name="WHITESPACES" value="5f585b" />
     <option name="RIGHT_MARGIN_COLOR" value="30292c" />
@@ -243,21 +243,24 @@
     </option>
     <option name="WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES">
       <value>
-        <option name="BACKGROUND" value="222d3d" />
+        <option name="BACKGROUND" value="1e2532" />
       </value>
     </option>
     <option name="SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="faf5f7" />
         <option name="BACKGROUND" value="413327" />
       </value>
     </option>
     <option name="WRITE_SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="faf5f7" />
         <option name="BACKGROUND" value="413327" />
       </value>
     </option>
     <option name="TEXT_SEARCH_RESULT_ATTRIBUTES">
       <value>
+        <option name="FOREGROUND" value="faf5f7" />
         <option name="BACKGROUND" value="70573e" />
       </value>
     </option>

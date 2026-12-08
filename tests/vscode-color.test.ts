@@ -147,6 +147,32 @@ describe("resolveWorkbenchColor", () => {
     },
   );
 
+  it.each([
+    ["light", "#6927461c"],
+    ["dark", "#69274638"],
+  ] as const)("takes the %s value of a per-variant alpha", (variant, hex) => {
+    expect(
+      resolveWorkbenchColor(
+        "editor.selectionBackground",
+        { token: "wine.700", alpha: { light: 0.11, dark: 0.22 } },
+        PALETTE,
+        variant,
+      ),
+    ).toBe(hex);
+  });
+
+  it("throws a TypeError naming the key for an out-of-range per-variant alpha", () => {
+    const call = () =>
+      resolveWorkbenchColor(
+        "editor.badAlpha",
+        { token: "wine.700", alpha: { light: 0.1, dark: 1.5 } },
+        PALETTE,
+        "dark",
+      );
+    expect(call).toThrow(TypeError);
+    expect(call).toThrow(/editor\.badAlpha/);
+  });
+
   it("throws an Error naming the key and the token when the token is missing", () => {
     const call = () =>
       resolveWorkbenchColor("focusBorder", "no.such.token", PALETTE, "light");

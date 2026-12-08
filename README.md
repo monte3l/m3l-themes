@@ -74,6 +74,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
+- **Syntax colours on highlights.** Every pair in `SYNTAX_HIGHLIGHT_PAIRS` (`src/vscode/workbench-colors.ts`): each syntax role on each highlight that code keeps its syntax colours on, read from the built theme's `tokenColors` ([decision 0007](docs/decisions/0007-highlights-capped-for-syntax-colours.md)). Reported as the `vscode-syntax` set.
 - **Ghostty.** Every pair in `GHOSTTY_TEXT_PAIRS` (`src/ghostty/theme.ts`), read from the built Ghostty theme files (see [Ghostty theme](#ghostty-theme)).
 - **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
 - **Zed.** Every pair in `ZED_TEXT_PAIRS` (`src/zed/theme.ts`), read from the built Zed theme family (see [Zed theme](#zed-theme)).
@@ -275,10 +276,9 @@ A JetBrains scheme stores opaque colours only, so each translucent VS Code colou
 
 - each text attribute on the editor background;
 - the editor text on the caret row, the selections, the search results, the identifier highlights and the matched brace;
+- every syntax role on the caret row, the selections, the identifier highlights and the matched brace ([decision 0007](docs/decisions/0007-highlights-capped-for-syntax-colours.md)). Search results repaint their text with the VS Code find-match colours, as VS Code does, so the syntax colours are not checked there;
 - the line numbers on the gutter;
 - the console output and each ANSI colour that carries text on the console background, and the console text on the three ANSI colours that sit on the background side.
-
-Like the VS Code gate, it does not check the syntax colours on the highlight backgrounds.
 
 ### Update the committed files
 

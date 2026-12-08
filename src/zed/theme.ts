@@ -87,8 +87,18 @@ export const ZED_COLORS: Readonly<Record<string, ZedSource>> = {
   "tab_bar.background": "editorGroupHeader.tabsBackground",
   "tab.inactive_background": "tab.inactiveBackground",
   "tab.active_background": "tab.activeBackground",
-  "search.match_background": "editor.findMatchHighlightBackground",
-  "search.active_match_background": "editor.findMatchBackground",
+  // Zed keeps syntax colours on a search match, where VS Code repaints the
+  // text, so both matches are capped for syntax colours over the active line
+  // (decision 0007, tracker: M3L-223).
+  "search.match_background": {
+    color: { token: "color.status.warning.border", alpha: 0.06 },
+  },
+  "search.active_match_background": {
+    color: {
+      token: "color.status.warning.border",
+      alpha: { light: 0.11, dark: 0.12 },
+    },
+  },
   "panel.background": "panel.background",
   "panel.focused_border": "focusBorder",
   "panel.indent_guide": "tree.indentGuidesStroke",
@@ -348,7 +358,8 @@ function statusPlayer(tone: string): ZedPlayer {
   return {
     cursor: { color: token },
     background: { color: token },
-    selection: { color: { token, alpha: 0.28 } },
+    // Capped so syntax colours pass on it (decision 0007, tracker: M3L-223).
+    selection: { color: { token, alpha: { light: 0.11, dark: 0.17 } } },
   };
 }
 
@@ -453,20 +464,42 @@ const STATUS_BG: readonly Layers[] = [
   ["status_bar.background"],
 ];
 
-/** The editor backgrounds syntax colours are checked on. */
+/**
+ * The highlights Zed draws under code that keeps its syntax colours. Zed
+ * hides the active line while a selection is not empty, so each of these but
+ * the selections is also checked over the active line.
+ */
+const CODE_HIGHLIGHTS = [
+  "editor.highlighted_line.background",
+  "editor.document_highlight.read_background",
+  "editor.document_highlight.write_background",
+  "editor.document_highlight.bracket_background",
+  "editor.debugger_active_line.background",
+  "search.match_background",
+  "search.active_match_background",
+] as const;
+
+/**
+ * The editor backgrounds syntax colours are checked on (decision 0007,
+ * tracker: M3L-223): the plain editor, the active line, every code
+ * highlight on its own and over the active line, and every player's
+ * selection.
+ */
 const SYNTAX_BG: readonly Layers[] = [
   ["editor.background"],
   ["editor.background", "editor.active_line.background"],
-  ["editor.background", "editor.highlighted_line.background"],
-  ["editor.background", "editor.document_highlight.read_background"],
+  ...CODE_HIGHLIGHTS.flatMap((key): Layers[] => [
+    ["editor.background", key],
+    ["editor.background", "editor.active_line.background", key],
+  ]),
+  ...ZED_PLAYERS.map((_, index): Layers => [
+    "editor.background",
+    `players.${String(index)}.selection`,
+  ]),
 ];
 
 /** The editor backgrounds the editor foreground is checked on. */
-const EDITOR_BG: readonly Layers[] = [
-  ...SYNTAX_BG,
-  ["editor.background", "editor.document_highlight.write_background"],
-  ["editor.background", "editor.debugger_active_line.background"],
-];
+const EDITOR_BG: readonly Layers[] = SYNTAX_BG;
 
 /** The ANSI colours that carry text on the terminal background in both themes. */
 const ANSI_TEXT = [

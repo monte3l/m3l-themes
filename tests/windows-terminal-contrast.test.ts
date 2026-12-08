@@ -54,12 +54,12 @@ async function runGate(fake: FakeDist): Promise<{
     for (const variant of ["light", "dark"]) {
       await writeFile(
         path.join(dist, "themes", "vscode", `m3l-${variant}.json`),
-        JSON.stringify({ colors }),
+        JSON.stringify({ colors, tokenColors: [] }),
       );
     }
     await writeFile(
       path.join(dist, "vscode", "workbench-colors.js"),
-      `export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\n`,
+      `export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\nexport const SYNTAX_HIGHLIGHT_PAIRS = TEXT_PAIRS;\n`,
     );
     await writeFile(
       path.join(dist, "themes", "windows-terminal", "m3l.json"),

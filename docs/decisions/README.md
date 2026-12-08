@@ -17,3 +17,4 @@ says so, and the old one is marked superseded with a link forward.
 | [0004](0004-ansi-palette-from-existing-scales.md) | accepted | The terminal ANSI palette maps onto existing m3l-design scales, with cyan computed from blue and green |
 | [0005](0005-workbench-colours-from-semantic-roles.md) | proposed | Every VS Code workbench colour key maps onto an m3l-design semantic token, with alphas for translucent keys |
 | [0006](0006-icon-themes-from-the-glyph-font.md) | accepted | The file and product icon themes take their glyphs from the m3l-design icon font, one colour per theme |
+| [0007](0007-highlights-capped-for-syntax-colours.md) | accepted | Highlight alphas are capped per theme so every syntax colour reaches 4.5:1 on them |

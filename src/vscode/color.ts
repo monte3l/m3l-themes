@@ -142,7 +142,8 @@ function byteHex(c: number): string {
  *
  * A token id reads the palette; `{ light, dark }` picks the source for
  * `variant`; `{ mix: [a, b] }` is the OKLab midpoint of two opaque sources.
- * The entry's `alpha` multiplies the token's own alpha.
+ * The entry's `alpha`, or its value for `variant` when it names one per
+ * variant, multiplies the token's own alpha.
  *
  * @param key - the VS Code colour key, used in error messages.
  * @param entry - the table entry for `key`.
@@ -174,7 +175,8 @@ export function resolveWorkbenchColor(
   variant: ThemeVariant,
 ): string {
   const source = typeof entry === "string" ? entry : entry.token;
-  const entryAlpha = typeof entry === "string" ? 1 : (entry.alpha ?? 1);
+  const alpha = typeof entry === "string" ? 1 : (entry.alpha ?? 1);
+  const entryAlpha = typeof alpha === "number" ? alpha : alpha[variant];
   if (!Number.isFinite(entryAlpha) || entryAlpha < 0 || entryAlpha > 1) {
     throw new TypeError(
       `VS Code colour ${key} has alpha ${String(entryAlpha)}; it must be a finite number in [0, 1]`,
