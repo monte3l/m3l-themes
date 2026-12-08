@@ -379,6 +379,26 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
           ],
         }),
       );
+      // A passing Windows Terminal build, because that check runs after Zed.
+      await mkdir(path.join(dir, "themes", "windows-terminal"), {
+        recursive: true,
+      });
+      await mkdir(path.join(dir, "windows-terminal"), { recursive: true });
+      await writeFile(
+        path.join(dir, "themes", "windows-terminal", "m3l.json"),
+        JSON.stringify({
+          schemes: ["M3L Light", "M3L Dark"].map((name) => ({
+            name,
+            foreground: "#000000",
+            background: "#ffffff",
+          })),
+        }),
+      );
+      await writeFile(
+        path.join(dir, "windows-terminal", "scheme.js"),
+        'export const WINDOWS_TERMINAL_TEXT_PAIRS = [{ fg: "foreground", bg: ["background"] }];\n' +
+          'export const windowsTerminalSchemeName = (v) => v === "light" ? "M3L Light" : "M3L Dark";\n',
+      );
       body(dir);
     } finally {
       await rm(dir, { recursive: true, force: true });

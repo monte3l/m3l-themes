@@ -22,6 +22,9 @@ const { iterm2PresetPlugin } = await import(
 const { zedThemePlugin } = await import(
   new URL("./dist/zed/plugin.js", import.meta.url).href
 );
+const { windowsTerminalThemePlugin } = await import(
+  new URL("./dist/windows-terminal/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
@@ -31,5 +34,6 @@ export default defineConfig({
     ghosttyThemePlugin(),
     iterm2PresetPlugin(),
     zedThemePlugin(),
+    windowsTerminalThemePlugin(),
   ],
 });
