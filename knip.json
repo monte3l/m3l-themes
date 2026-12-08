@@ -1,11 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "src/index.ts",
-    "terrazzo.config.mjs",
-    "bin/*.mjs",
-    ".claude/hooks/*.mjs"
-  ],
+  "entry": ["terrazzo.config.mjs", "bin/*.mjs", ".claude/hooks/*.mjs"],
   "project": ["src/**/*.ts", "bin/**/*.mjs", ".claude/hooks/**/*.mjs"],
   "ignoreDependencies": [
     "@commitlint/config-conventional",

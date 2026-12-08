@@ -60,29 +60,221 @@ jobs:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
-  # A repository-specific job goes here. It runs only when a release was
-  # created, and attaches its assets to the draft named by
-  # `needs.prepare.outputs.tag_name`. Then add it to `finalize`'s `needs`.
-  #
-  # The block below is the common case: a source tarball and, if the repository
-  # has `scripts/release-sbom.mjs`, its SBOM. A repository that ships a tarball
-  # keeps the block (and the matching `needs` line of `finalize`) and drops the
-  # two marker comments; the others have it removed when this file is rendered.
-  # Attesting is not done here: `finalize` attests every asset on the draft
-  # with a glob (`subject-path`), so no per-version path is written anywhere.
-  # `actions/attest` takes one literal file for `sbom-path` and no glob, which
-  # broke two releases when the path was spelled out here. The SBOM is therefore
-  # attested as a subject, not as a predicate of the tarball.
-  #
-  # The job holds `contents: write` only, runs no repository code except the
-  # SBOM script, and must finish before `finalize` publishes: an immutable
-  # release takes no new asset.
-  #
-  # It is opt-in at run time too. A copy made through Actions, New workflow
-  # keeps these marker lines as comments, so the job is in every such copy and
-  # would fail in one with no `.node-version`. It runs only when the repository
-  # variable RELEASE_ASSETS is `true` (Settings, Secrets and variables, Actions,
-  # Variables). Otherwise it is skipped, and `finalize` still publishes.
+  # Packs the npm tarball of `@monte3l/themes` once, after the whole gate,
+  # with no OIDC token in the job. `publish` takes this exact file. The shape
+  # follows m3l-groundwork's release.yml, which publishes `@monte3l/groundwork`
+  # the same way. (tracker: M3L-50)
+  pack:
+    name: Verify and pack
+    needs: [prepare]
+    if: needs.prepare.outputs.releases_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # actions/checkout
+    steps:
+      # The commit the release PR merged as, which is also the one the draft's
+      # tag points at.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # `.node-version` is the single Node pin (`pnpm check:node-version`). No
+      # package-manager cache anywhere in this file: a restored cache is an
+      # input an attacker can poison, and this file publishes.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # No release is published while a high or critical advisory is open.
+      - run: pnpm audit --audit-level=high
+      # The whole gate, the same steps verify.yml spreads across its lanes,
+      # before a tarball exists.
+      - run: pnpm verify
+      # The package ships only the VS Code theme JSON (`files` in
+      # package.json), which shiki loads as is.
+      - name: Pack the package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          rm -rf dist
+          pnpm build
+          mkdir release-assets
+          pnpm pack --pack-destination "$GITHUB_WORKSPACE/release-assets"
+          shopt -s nullglob
+          tarballs=(release-assets/*.tgz)
+          if [ "${#tarballs[@]}" -ne 1 ]; then
+            echo "expected one tarball, found ${#tarballs[@]}" >&2
+            exit 1
+          fi
+          # release-please writes the version into package.json in the release
+          # PR, so a mismatch means the PR and its release disagree.
+          if [ "$(basename "${tarballs[0]}")" != "monte3l-themes-${VERSION}.tgz" ]; then
+            echo "$(basename "${tarballs[0]}") is not monte3l-themes-${VERSION}.tgz" >&2
+            exit 1
+          fi
+      # The CycloneDX SBOM is made here, where the lockfile is installed and no
+      # OIDC token exists; `publish` attests it.
+      - name: Generate a CycloneDX SBOM for the tarball
+        run: |
+          tarball="$(find release-assets -name '*.tgz' -print -quit)"
+          # --prod is the shipped dependency set, which is empty, so the SBOM
+          # holds the root component alone.
+          pnpm sbom \
+            --sbom-format cyclonedx --sbom-spec-version 1.6 \
+            --prod --lockfile-only \
+            --sbom-supplier "monte3l" \
+            --out "${tarball}.cdx.json"
+          # pnpm sbom does not hash the artifact. Record the tarball's SHA-256
+          # on the root component before `publish` signs the file.
+          node -e '
+            const fs = require("node:fs");
+            const crypto = require("node:crypto");
+            const [sbomPath, tarballPath] = process.argv.slice(1);
+            const bom = JSON.parse(fs.readFileSync(sbomPath, "utf8"));
+            const digest = crypto
+              .createHash("sha256")
+              .update(fs.readFileSync(tarballPath))
+              .digest("hex");
+            bom.metadata.component.hashes = [{ alg: "SHA-256", content: digest }];
+            fs.writeFileSync(sbomPath, JSON.stringify(bom, null, 2) + "\n");
+          ' "${tarball}.cdx.json" "$tarball"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Attests the tarball and its SBOM, attaches them to the draft, then stages
+  # the tarball on npm through trusted publishing. npm checks THIS file's name
+  # (`release.yml`): renaming or moving it breaks the trusted publisher.
+  publish:
+    name: Publish to npm
+    needs: [prepare, pack]
+    if: needs.prepare.outputs.releases_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The `release` environment is limited to `main`. Its reviewers pause this
+    # job before anything is attested, attached or staged, and the staged
+    # publish still waits for `npm stage approve`, which takes a live 2FA code.
+    environment: release
+    permissions:
+      contents: write # gh release upload to the draft
+      id-token: write # npm trusted publishing (OIDC), provenance and attestations
+      attestations: write # actions/attest on the tarball and its SBOM
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The staging script and its pinned libnpmpublish lockfile live in
+      # m3l-groundwork and are checked out at a reviewed commit, so there is
+      # one copy of the code (as environments.yml does for the janitor).
+      # Dependabot does not bump this pin: update it by hand to a reviewed
+      # m3l-groundwork commit when `bin/npm-stage-publish.mjs` or
+      # `tools/release/` changes there.
+      - name: Check out the release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: monte3l/m3l-groundwork
+          ref: 82dfac97232bed85b8ab57437ba4244c0f50784a # m3l-groundwork main, 2026-12-08
+          path: .release-tools
+          sparse-checkout: |
+            bin
+            tools/release
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+          # OpenSSF Scorecard's Packaging check recognises an npm publish job by
+          # this registry-url. Auth does not use it: the staging script
+          # exchanges the GitHub OIDC token itself.
+          registry-url: https://registry.npmjs.org
+      # Exact versions, verified against the lockfile's integrity hashes. This
+      # job holds the OIDC token, so no install script runs.
+      - run: npm ci --ignore-scripts --prefix .release-tools/tools/release
+      - run: npm audit --package-lock-only --prefix .release-tools/tools/release --audit-level=high
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: release-assets
+      # The attestations name this run's commit, so a tag anywhere else means
+      # the release and the build disagree, and nothing is attested or staged.
+      - name: Check that the release tag points at the commit that was built
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag_name }}
+          BUILT_SHA: ${{ github.sha }}
+        run: |
+          # An annotated tag lists its peeled commit last; a lightweight tag has
+          # one line. Anonymous read: the repository is public.
+          tagged="$(git ls-remote "https://github.com/${REPOSITORY}.git" \
+            "refs/tags/${TAG}" "refs/tags/${TAG}^{}" | awk 'END { print $1 }')"
+          if [ -n "$tagged" ] && [ "$tagged" = "$BUILT_SHA" ]; then
+            echo "tag ${TAG} points at the built commit ${BUILT_SHA}"
+            exit 0
+          fi
+          echo "::error title=Release tag does not match the build::${TAG} points at '${tagged:-nothing}' but the tarball was built from ${BUILT_SHA}."
+          exit 1
+      - name: Attest build provenance for the tarball
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/**/*.tgz
+      - name: Attest the SBOM against the tarball
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-assets/**/*.tgz
+          # One literal path: unlike `subject-path`, `sbom-path` takes no glob.
+          sbom-path: release-assets/monte3l-themes-${{ needs.prepare.outputs.version }}.tgz.cdx.json
+      # The assets go on the draft BEFORE it is published, because an immutable
+      # release locks them at publish. The Sigstore bundle is an asset because
+      # OpenSSF Scorecard's Signed-Releases check only reads release assets.
+      - name: Attach the attested assets to the draft and read them back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag_name }}
+          ATTEST_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          tarball="$(find release-assets -name '*.tgz' -print -quit)"
+          cp "$ATTEST_BUNDLE" "${tarball}.sigstore.json"
+          assets=("$tarball" "${tarball}.sigstore.json" "${tarball}.cdx.json")
+          gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          mkdir uploaded
+          gh release download "$TAG" --dir uploaded --repo "$GITHUB_REPOSITORY"
+          for asset in "${assets[@]}"; do
+            cmp -- "$asset" "uploaded/$(basename -- "$asset")"
+          done
+      # Last, because it is the step that cannot be taken back: the version
+      # exists on npm, staged, until a maintainer approves it.
+      - name: Stage the package on npm
+        env:
+          RELEASE_TOOLS_DIR: ${{ github.workspace }}/.release-tools/tools/release
+          STAGED_IDS_FILE: ${{ runner.temp }}/staged-ids.txt
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          tarball="$(find release-assets -name '*.tgz' -print -quit)"
+          # --expect: refuse to stage a tarball whose manifest is not the
+          # release release-please just tagged.
+          node .release-tools/bin/npm-stage-publish.mjs "$tarball" --access public --tag latest \
+            --expect "@monte3l/themes@${VERSION}"
+      # `npm stage approve <id>` (2FA) is a maintainer step.
+      - name: Show the staged ids to approve
+        if: always()
+        env:
+          STAGED_IDS_FILE: ${{ runner.temp }}/staged-ids.txt
+        run: |
+          if [ -s "$STAGED_IDS_FILE" ]; then
+            while read -r id stage; do
+              echo "staged $id with id $stage -- approve with: npm stage approve $stage"
+              echo "::notice title=Staged $id::npm stage approve $stage"
+            done < "$STAGED_IDS_FILE"
+          else
+            echo "no stage id was recorded by this run -- a version may still have been staged; check with: npm stage list --package @monte3l/themes"
+            echo "::warning title=No stage id recorded::A version may still be staged. Run npm stage list --package @monte3l/themes before re-running."
+          fi
 
   # The VS Code extension (tracker: M3L-53, decision 0003). `vsix` builds one
   # .vsix with no OIDC token in the job, `vsix-attach` attests it and attaches
@@ -262,19 +454,16 @@ jobs:
           tools/publish-vscode/node_modules/.bin/ovsx publish \
             "released/m3l-themes-${VERSION}.vsix" --trusted-publishing --skip-duplicate
 
+  # Publishes the draft last. `publish` already attested the tarball and SBOM,
+  # and `vsix-attach` the .vsix,
+  # so the shared release-publish.yml only publishes and needs `contents: write`.
   finalize:
     name: Finalize
-    needs:
-      - prepare
-      - vsix-attach
-    # `!failure()` lets a skipped `assets` (its variable is not set) through,
-    # which the implicit `success()` would not.
-    if: ${{ !failure() && !cancelled() && needs.prepare.outputs.releases_created == 'true' }}
+    needs: [prepare, publish, vsix-attach]
+    if: needs.prepare.outputs.releases_created == 'true'
     permissions:
       contents: write
-      id-token: write
-      attestations: write
-    uses: monte3l/.github/.github/workflows/release-finalize.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
+    uses: monte3l/.github/.github/workflows/release-publish.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
     with:
       tag: ${{ needs.prepare.outputs.tag_name }}
       notify: "[]"
