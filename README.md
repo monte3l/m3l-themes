@@ -51,7 +51,7 @@ pnpm build          # writes dist/themes/vscode/m3l-light.json and m3l-dark.json
 pnpm package:vsix   # stages the extension and writes out/m3l-themes.vsix
 ```
 
-`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because publishing is a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the package as `m3l-themes/vscode/light.json` and `m3l-themes/vscode/dark.json`, so the shiki theme can reuse them.
+`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because publishing is a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
 
 Never edit a generated theme file. A change belongs in the generator under `src/vscode/`, and a hand edit is lost on the next build.
 
@@ -86,6 +86,35 @@ When you add or remap a workbench key that VS Code draws text with, add a `TEXT_
 ```
 
 Then run `pnpm check:contrast`. Fix a failing pair by choosing another token in the mapping, never by removing the pair or lowering the floor.
+
+## Shiki theme
+
+The npm package `@monte3l/themes` ships the light and dark VS Code theme files and nothing else. Shiki loads a VS Code theme as it is, so the code blocks on the `*.monte3l.com` sites get the same colours as the editor, with no second colour mapping. Shiki reads the TextMate scopes and the editor background and foreground, and ignores semantic tokens.
+
+```sh
+pnpm add -D @monte3l/themes shiki
+```
+
+```js
+import { createHighlighter } from "shiki";
+import light from "@monte3l/themes/vscode/light.json" with { type: "json" };
+import dark from "@monte3l/themes/vscode/dark.json" with { type: "json" };
+
+const highlighter = await createHighlighter({
+  themes: [light, dark],
+  langs: ["typescript"],
+});
+
+const html = highlighter.codeToHtml("const answer = 42;", {
+  lang: "typescript",
+  themes: { light: light.name, dark: dark.name },
+});
+```
+
+`tests/shiki-theme.test.ts` renders a sample with shiki in each theme and checks the colours against the table in [decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md).
+
+> [!NOTE]
+> The package is not on npm yet. `release.yml` publishes it through npm trusted publishing once the first release pull request merges (tracker: M3L-50).
 
 ## Ghostty theme
 
