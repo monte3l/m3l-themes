@@ -12,7 +12,7 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It is generated with Terrazzo ([decision 0002](docs/decisions/0002-generator-terrazzo.md)) and takes its syntax colours from the mapping in [decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md). (tracker: M3L-8, M3L-6)
+- **shiki theme on npm.** The VS Code theme JSON, which the package already exports, published as a shiki theme for the code blocks on the `*.monte3l.com` sites. (tracker: M3L-50)
 
 ## Next 12 months
 
@@ -20,12 +20,11 @@ The numbered items are in the order the project expects to do them. None of them
 
 - **Reach the OpenSSF Best Practices passing badge** ([#13](https://github.com/monte3l/m3l-themes/issues/13)). Scorecard's CII-Best-Practices check scores low while the badge is in progress, so its alert stays open and is not dismissed. The badge needs the remaining answers on bestpractices.dev, and its release notes criterion needs a first release. Of the other alerts once open, Code-Review clears as approved pull requests fill the commits it reads, and Maintained is in the accepted findings table in `SECURITY.md`. (tracker: M3L-4)
 
-1. **shiki theme on npm.** The same theme JSON, for code blocks on the `*.monte3l.com` sites. (tracker: M3L-50)
-2. **Terminal and editor ports.** Ghostty, iTerm2, Windows Terminal, Zed and JetBrains. (tracker: M3L-51)
-3. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. `pnpm check:contrast` already checks the nine syntax colour roles on every surface in both themes. The workbench and terminal colour pairs join it when those themes are generated. (tracker: M3L-52)
-4. **Publishing.** The VS Code Marketplace and Open VSX, through Trusted Publishing. (tracker: M3L-53)
+1. **Terminal and editor ports.** Ghostty, iTerm2, Windows Terminal, Zed and JetBrains. (tracker: M3L-51)
+2. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. `pnpm check:contrast` already checks the nine syntax colour roles on every surface and every VS Code workbench text pair, terminal colours included, in both themes. The pairs of each terminal port join it when that port is generated. (tracker: M3L-52)
+3. **Publishing.** The VS Code Marketplace and Open VSX, through Trusted Publishing. (tracker: M3L-53)
 
-The terminal ports take their ANSI colours from the mapping in [decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md) and start once the generator exists. The editor ports follow the VS Code theme.
+The terminal ports take their ANSI colours from the mapping in [decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md) and can start now that the generator exists. The editor ports build on the VS Code theme, which is built.
 
 ## Known limits
 

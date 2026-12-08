@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. Nothing is published yet, and the themes are still being built.
+> Pre-release. The VS Code theme is built, but nothing is published yet. The other targets are still to come.
 
 ## Who is this for
 
@@ -24,18 +24,65 @@ Themes that carry the monte3l look into the tools you read and write code in: VS
   (26, the Active LTS), and CI also runs the full check on Node 24 and 22.
 - **pnpm.** The version is pinned in `packageManager` in `package.json`.
 
-## Quick start
+## VS Code theme
 
-Nothing is published yet, so build the VS Code theme from source and install it by hand:
+The extension adds two colour themes, **M3L Light** and **M3L Dark**. Each sets every workbench colour key that VS Code documents, the TextMate scopes for nine syntax roles, and semantic token colours.
+
+![A TypeScript sample in M3L Light](docs/images/vscode-light.png)
+
+![The same sample in M3L Dark](docs/images/vscode-dark.png)
+
+These previews show the editor colours only. They were rendered with shiki from the built theme files, not taken in VS Code, so the workbench around the editor is not shown.
+
+### Install the build from CI
+
+The theme is not on the Marketplace or Open VSX yet. Every run of the [verify workflow](https://github.com/monte3l/m3l-themes/actions/workflows/verify.yml) packages it as a `.vsix` file and keeps it for 14 days, so you can install it by hand.
+
+1. Open a recent run on `main` and download the **m3l-themes-vsix** artifact. It is a zip file with `m3l-themes.vsix` inside. With the GitHub CLI, `gh run download <run-id> --repo monte3l/m3l-themes --name m3l-themes-vsix` downloads and unzips it in one step.
+2. In VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick `m3l-themes.vsix`. From a terminal, `code --install-extension m3l-themes.vsix` does the same.
+3. Run **Preferences: Color Theme** and pick **M3L Light** or **M3L Dark**.
+
+To remove it, uninstall **M3L Themes** from the Extensions view.
+
+### Build it yourself
 
 ```sh
-pnpm install
-pnpm build              # generates the light and dark themes into dist/
-pnpm package:vsix       # packages them as out/m3l-themes.vsix
-code --install-extension out/m3l-themes.vsix
+pnpm build          # writes dist/themes/vscode/m3l-light.json and m3l-dark.json
+pnpm package:vsix   # stages the extension and writes out/m3l-themes.vsix
 ```
 
-Then run **Preferences: Color Theme** from the Command Palette and pick **M3L Light** or **M3L Dark**.
+`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because publishing is a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the package as `m3l-themes/vscode/light.json` and `m3l-themes/vscode/dark.json`, so the shiki theme can reuse them.
+
+Never edit a generated theme file. A change belongs in the generator under `src/vscode/`, and a hand edit is lost on the next build.
+
+### Where the colours come from
+
+Every colour is an m3l-design token from the vendored copy in `design/`. No colour is picked inside this repository, apart from the alphas that VS Code needs for translucent highlights.
+
+| Part of the theme                                             | Source in the code                                         | Decision                                                                        |
+| ------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| The generator: one Terrazzo plugin reads `m3l.resolver.json`  | `src/vscode/plugin.ts`, `terrazzo.config.mjs`              | [0002](docs/decisions/0002-generator-terrazzo.md)                               |
+| Syntax colours: TextMate scopes and semantic tokens           | `src/vscode/syntax.ts`                                     | [0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)               |
+| Workbench colours: all 971 documented keys, with their alphas | `src/vscode/workbench-colors.ts`, `vscode/color-keys.json` | [0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md) (proposed) |
+| Terminal colours: the 16 `terminal.ansi*` keys                | `src/vscode/workbench-colors.ts`                           | [0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)                |
+
+A colour changes in m3l-design first. Re-sync `design/` to the new release, rebuild, and the theme follows.
+
+### The contrast gate
+
+`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks two sets:
+
+- **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
+- **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
+
+When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
+
+```ts
+{ fg: "editorHoverWidget.foreground", bg: ["editorHoverWidget.background"] },
+{ fg: "editor.foreground", bg: ["editor.background", "editor.selectionBackground"] },
+```
+
+Then run `pnpm check:contrast`. Fix a failing pair by choosing another token in the mapping, never by removing the pair or lowering the floor.
 
 ## Working on this repo
 
