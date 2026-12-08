@@ -238,12 +238,12 @@ describe("bin/check-contrast.mjs", () => {
       for (const variant of ["light", "dark"]) {
         await writeFile(
           path.join(dir, "themes", "vscode", `m3l-${variant}.json`),
-          JSON.stringify({ colors: { a: "#000000" } }),
+          JSON.stringify({ colors: { a: "#000000" }, tokenColors: [] }),
         );
       }
       await writeFile(
         path.join(dir, "vscode", "workbench-colors.js"),
-        "export const TEXT_PAIRS = [];\n",
+        "export const TEXT_PAIRS = [];\nexport const SYNTAX_HIGHLIGHT_PAIRS = TEXT_PAIRS;\n",
       );
       const result = runArgs("--dist", dir);
       expect(result.status).toBe(2);

@@ -519,17 +519,35 @@ describe("JETBRAINS_TEXT_PAIRS", () => {
   const applies = (pair: JetbrainsTextPair, theme: ThemeVariant): boolean =>
     pair.themes === undefined || pair.themes.includes(theme);
 
-  it("checks every non-console foreground on the editor background", () => {
+  it("checks every non-console foreground on its own background, or the editor's", () => {
     for (const [name, attribute] of Object.entries(JETBRAINS_ATTRIBUTES)) {
       if (name.startsWith("CONSOLE_") || attribute.foreground === undefined)
         continue;
+      const bg =
+        attribute.background === undefined
+          ? "TEXT.BACKGROUND"
+          : `${name}.BACKGROUND`;
       expect(
         JETBRAINS_TEXT_PAIRS.some(
-          (p) => p.fg === `${name}.FOREGROUND` && p.bg === "TEXT.BACKGROUND",
+          (p) => p.fg === `${name}.FOREGROUND` && p.bg === bg,
         ),
         name,
       ).toBe(true);
     }
+  });
+
+  it("repaints search matches with the VS Code find-match foregrounds", () => {
+    expect(
+      JETBRAINS_ATTRIBUTES["SEARCH_RESULT_ATTRIBUTES"]?.foreground,
+    ).toEqual({
+      key: "editor.findMatchHighlightForeground",
+    });
+    expect(
+      JETBRAINS_ATTRIBUTES["WRITE_SEARCH_RESULT_ATTRIBUTES"]?.foreground,
+    ).toEqual({ key: "editor.findMatchHighlightForeground" });
+    expect(
+      JETBRAINS_ATTRIBUTES["TEXT_SEARCH_RESULT_ATTRIBUTES"]?.foreground,
+    ).toEqual({ key: "editor.findMatchForeground" });
   });
 
   it("checks the editor foreground on each highlight background", () => {
@@ -554,16 +572,46 @@ describe("JETBRAINS_TEXT_PAIRS", () => {
     }
   });
 
-  it("checks only the editor foreground, not syntax colours, on highlight backgrounds", () => {
-    const highlighted = JETBRAINS_TEXT_PAIRS.filter(
-      (p) =>
-        p.bg !== "TEXT.BACKGROUND" &&
-        (p.bg === "CARET_ROW_COLOR" ||
-          p.bg.startsWith("SELECTION_BACKGROUND") ||
-          p.bg.endsWith("_ATTRIBUTES.BACKGROUND")),
-    );
-    expect(highlighted).toHaveLength(9);
-    for (const p of highlighted) expect(p.fg).toBe("TEXT.FOREGROUND");
+  it("checks every syntax role on each highlight that keeps syntax colours", () => {
+    const keepsSyntax = [
+      "CARET_ROW_COLOR",
+      "SELECTION_BACKGROUND",
+      "SELECTION_BACKGROUND_INACTIVE",
+      "IDENTIFIER_UNDER_CARET_ATTRIBUTES.BACKGROUND",
+      "WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES.BACKGROUND",
+      "MATCHED_BRACE_ATTRIBUTES.BACKGROUND",
+    ];
+    const repainted = [
+      "SEARCH_RESULT_ATTRIBUTES.BACKGROUND",
+      "WRITE_SEARCH_RESULT_ATTRIBUTES.BACKGROUND",
+      "TEXT_SEARCH_RESULT_ATTRIBUTES.BACKGROUND",
+    ];
+    for (const role of SYNTAX_ROLE_NAMES) {
+      const carriers = Object.entries(JETBRAINS_ATTRIBUTES)
+        .filter(
+          ([, a]) =>
+            a.foreground !== undefined &&
+            "role" in a.foreground &&
+            a.foreground.role === role,
+        )
+        .map(([name]) => `${name}.FOREGROUND`);
+      for (const bg of keepsSyntax) {
+        expect(
+          JETBRAINS_TEXT_PAIRS.some(
+            (p) => p.bg === bg && carriers.includes(p.fg),
+          ),
+          `${role} on ${bg}`,
+        ).toBe(true);
+      }
+      for (const bg of repainted) {
+        expect(
+          JETBRAINS_TEXT_PAIRS.some(
+            (p) => p.bg === bg && carriers.includes(p.fg),
+          ),
+          `${role} on ${bg}`,
+        ).toBe(false);
+      }
+    }
   });
 
   it("checks the line numbers on the gutter and the console outputs on the console background", () => {
@@ -748,7 +796,7 @@ describe("bin/check-contrast.mjs on the JetBrains schemes", () => {
       }
       await writeFile(
         path.join(dir, "vscode", "workbench-colors.js"),
-        'export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\n',
+        'export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\nexport const SYNTAX_HIGHLIGHT_PAIRS = TEXT_PAIRS;\n',
       );
       await writeFile(
         path.join(dir, "ghostty", "theme.js"),
@@ -799,7 +847,10 @@ describe("bin/check-contrast.mjs on the JetBrains schemes", () => {
       for (const variant of THEME_VARIANTS) {
         await writeFile(
           path.join(dir, "themes", "vscode", `m3l-${variant}.json`),
-          JSON.stringify({ colors: { fg: "#000000", bg: "#ffffff" } }),
+          JSON.stringify({
+            colors: { fg: "#000000", bg: "#ffffff" },
+            tokenColors: [],
+          }),
         );
         await writeFile(
           path.join(dir, "themes", "ghostty", `m3l-${variant}`),

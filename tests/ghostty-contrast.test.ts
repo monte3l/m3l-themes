@@ -83,12 +83,15 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
       for (const variant of ["light", "dark"]) {
         await writeFile(
           path.join(dir, "themes", "vscode", `m3l-${variant}.json`),
-          JSON.stringify({ colors: { a: "#000000", b: "#ffffff" } }),
+          JSON.stringify({
+            colors: { a: "#000000", b: "#ffffff" },
+            tokenColors: [],
+          }),
         );
       }
       await writeFile(
         path.join(dir, "vscode", "workbench-colors.js"),
-        'export const TEXT_PAIRS = [{ fg: "a", bg: ["b"] }];\n',
+        'export const TEXT_PAIRS = [{ fg: "a", bg: ["b"] }];\nexport const SYNTAX_HIGHLIGHT_PAIRS = TEXT_PAIRS;\n',
       );
       await writeFile(
         path.join(dir, "ghostty", "theme.js"),

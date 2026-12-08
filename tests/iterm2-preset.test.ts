@@ -336,7 +336,10 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
       for (const variant of THEME_VARIANTS) {
         await writeFile(
           path.join(dir, "themes", "vscode", `m3l-${variant}.json`),
-          JSON.stringify({ colors: { fg: "#000000", bg: "#ffffff" } }),
+          JSON.stringify({
+            colors: { fg: "#000000", bg: "#ffffff" },
+            tokenColors: [],
+          }),
         );
         if (presets !== undefined) {
           await writeFile(
@@ -347,7 +350,7 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
       }
       await writeFile(
         path.join(dir, "vscode", "workbench-colors.js"),
-        'export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\n',
+        'export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\nexport const SYNTAX_HIGHLIGHT_PAIRS = TEXT_PAIRS;\n',
       );
       await writeFile(path.join(dir, "iterm2", "preset.js"), pairs);
       // A passing Ghostty theme, because the Ghostty check runs first.
