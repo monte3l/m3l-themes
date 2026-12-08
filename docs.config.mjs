@@ -23,6 +23,8 @@ export default {
   // Code blocks in this repository's own light and dark themes, through shiki
   // (tracker: M3L-214). Reads dist/themes/vscode/, so `pnpm build` runs first.
   highlight: "bin/docs-highlight.mjs",
+  // Docs-versus-code checks, see design/source/docs-kit/lib/parity.mjs (tracker: M3L-228).
+  parity: ["bin/doc-parity.mjs"],
   navGroups: ["Start", "Project", "Security"],
   pages: [
     { src: "README.md", out: "index.html", group: "Start", label: "Overview" },
@@ -47,5 +49,4 @@ export default {
   // llms: { description: "One line on what the project is.", optionalGroups: ["Security"], full: true },
   // sitemap: true,
   // generators: ["scripts/site/example.mjs"], // pages that cannot come from Markdown
-  // parity: ["scripts/doc-parity.mjs"],       // docs-versus-code checks, see lib/parity.mjs
 };
