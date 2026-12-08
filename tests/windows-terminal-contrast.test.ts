@@ -93,6 +93,22 @@ async function runGate(fake: FakeDist): Promise<{
       path.join(dist, "iterm2", "preset.js"),
       'export const ITERM2_TEXT_PAIRS = [{ fg: "Foreground Color", bg: "Background Color" }];\n',
     );
+    await mkdir(path.join(dist, "themes", "zed"), { recursive: true });
+    await mkdir(path.join(dist, "zed"), { recursive: true });
+    const zedStyle = { a: "#000000", b: "#ffffff" };
+    await writeFile(
+      path.join(dist, "themes", "zed", "m3l.json"),
+      JSON.stringify({
+        themes: [
+          { appearance: "light", style: zedStyle },
+          { appearance: "dark", style: zedStyle },
+        ],
+      }),
+    );
+    await writeFile(
+      path.join(dist, "zed", "theme.js"),
+      'export const ZED_TEXT_PAIRS = [{ fg: "a", bg: ["b"] }];\n',
+    );
     const pairs = fake.pairs ?? [{ fg: "foreground", bg: ["background"] }];
     await writeFile(
       path.join(dist, "windows-terminal", "scheme.js"),

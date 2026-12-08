@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. The VS Code, Ghostty and Windows Terminal themes and the iTerm2 presets are built, but nothing is published yet. The other targets are still to come.
+> Pre-release. The VS Code, Ghostty, Zed and Windows Terminal themes and the iTerm2 presets are built, but nothing is published yet. The other targets are still to come.
 
 ## Who is this for
 
@@ -70,12 +70,13 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 ### The contrast gate
 
-`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks these sets:
+`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks three sets:
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
 - **Ghostty.** Every pair in `GHOSTTY_TEXT_PAIRS` (`src/ghostty/theme.ts`), read from the built Ghostty theme files (see [Ghostty theme](#ghostty-theme)).
 - **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
+- **Zed.** Every pair in `ZED_TEXT_PAIRS` (`src/zed/theme.ts`), read from the built Zed theme family (see [Zed theme](#zed-theme)).
 - **Windows Terminal.** Every pair in `WINDOWS_TERMINAL_TEXT_PAIRS` (`src/windows-terminal/scheme.ts`), read from the built schemes (see [Windows Terminal schemes](#windows-terminal-schemes)).
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
@@ -137,6 +138,50 @@ Two colour presets, `iterm2/m3l-light.itermcolors` and `iterm2/m3l-dark.itermcol
 The presets are generated, never edited by hand. `pnpm build` writes them to `dist/themes/iterm2/` from `src/iterm2/`, which reads the terminal colours of the built VS Code theme, so the two never drift apart. The copies in `iterm2/` are committed so that they can be downloaded without a build, and a test fails when they differ from a fresh build. After a change, run `pnpm build` and copy `dist/themes/iterm2/*.itermcolors` to `iterm2/`.
 
 iTerm2 draws every preset colour opaque, so the translucent VS Code selection colour is composited over the background first. `pnpm check:contrast` checks every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`) on the built presets: each ANSI colour that carries text on the background, the foreground on the three ANSI colours that sit on the background side, the cursor text on the cursor, the selected text on the selection and the link colour on the background.
+
+## Zed theme
+
+One [Zed](https://zed.dev) theme family, `zed/m3l.json`, holds two themes: `M3L Light` and `M3L Dark`. Each sets the UI colours, the status and version control colours, the syntax colours, the collaborator colours and the built-in terminal palette.
+
+### Install
+
+Copy `zed/m3l.json` into `~/.config/zed/themes/` on macOS and Linux, or `%USERPROFILE%\AppData\Roaming\Zed\themes\` on Windows. Then pick the themes in your Zed settings, so Zed follows the system appearance:
+
+```json
+{
+  "theme": {
+    "mode": "system",
+    "light": "M3L Light",
+    "dark": "M3L Dark"
+  }
+}
+```
+
+### Where the colours come from
+
+Zed has its own colour keys, so each one names the VS Code colour it copies. The Zed theme then follows the VS Code workbench mapping ([decision 0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md)), the syntax roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)) and the ANSI palette ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)), and cannot drift from them.
+
+| Zed colours                                           | Source                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI, editor, terminal and version control keys         | The VS Code workbench colour named in `ZED_COLORS`, for example `editor.background`                                                                                                                               |
+| `terminal.ansi.*` and `terminal.ansi.bright_*`        | The 16 VS Code `terminal.ansi*` colours                                                                                                                                                                           |
+| `terminal.ansi.dim_*`                                 | The normal ANSI colour of the same name, because no dimmer step keeps 4.5:1                                                                                                                                       |
+| Status keys (`error`, `created`, `hint` and the rest) | The m3l status tokens directly, because VS Code has no matching key. The neutral states (`hidden`, `hint`, `ignored`, `predictive`, `unreachable`) use the tertiary text, subtle surface and subtle border tokens |
+| `players`                                             | The cursor and selection for you, then the info, success, warning and danger text colours for collaborators                                                                                                       |
+| `syntax`                                              | One of the nine syntax roles per Zed highlight name, in `ZED_SYNTAX`                                                                                                                                              |
+
+Zed reads translucent colours, so the theme keeps them as `#rrggbbaa`. The 16 vim mode colours stay unset (`ZED_UNSET_KEYS`): Zed's default for them is transparent, which keeps the editor's own mode indicator. The key list is Zed's theme schema v0.2.0, as `crates/settings_content/src/theme.rs` on Zed's main branch defined it on 2026-12-08, and the tests pin it in `tests/helpers/zed-style-keys.json`. The mapping is in `src/zed/theme.ts`, and the Terrazzo plugin is `src/zed/plugin.ts`.
+
+### Update the committed file
+
+`zed/m3l.json` is generated and committed, so it can be installed without a build. Never edit it by hand. After a change to the generator or a re-sync of `design/`:
+
+```sh
+pnpm build                       # writes dist/themes/zed/m3l.json
+cp dist/themes/zed/m3l.json zed/
+```
+
+A test fails while the committed file differs from what the generator writes, and `pnpm check:contrast` checks the built file.
 
 ## Windows Terminal schemes
 

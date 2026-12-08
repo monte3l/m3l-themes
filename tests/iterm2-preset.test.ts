@@ -362,7 +362,24 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
           "foreground = #000000\nbackground = #ffffff\n",
         );
       }
-      // A passing Windows Terminal build, because that check runs last.
+      // A passing Zed family, because the Zed check runs after iTerm2.
+      await mkdir(path.join(dir, "zed"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "zed"), { recursive: true });
+      await writeFile(
+        path.join(dir, "zed", "theme.js"),
+        'export const ZED_TEXT_PAIRS = [{ fg: "a", bg: ["b"] }];\n',
+      );
+      const zedStyle = { a: "#000000", b: "#ffffff" };
+      await writeFile(
+        path.join(dir, "themes", "zed", "m3l.json"),
+        JSON.stringify({
+          themes: [
+            { appearance: "light", style: zedStyle },
+            { appearance: "dark", style: zedStyle },
+          ],
+        }),
+      );
+      // A passing Windows Terminal build, because that check runs after Zed.
       await mkdir(path.join(dir, "themes", "windows-terminal"), {
         recursive: true,
       });

@@ -11,21 +11,23 @@
  *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
  * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
  *   the built presets in `dist/themes/iterm2/` (`lib/iterm2-colors.mjs`).
+ * - the Zed text pairs (`ZED_TEXT_PAIRS`, tracker: M3L-210), on the built
+ *   Zed theme family in `dist/` (`lib/zed-contrast.mjs`).
  * - the Windows Terminal text pairs (`WINDOWS_TERMINAL_TEXT_PAIRS`, tracker:
  *   M3L-209), on the built schemes in `dist/themes/windows-terminal/m3l.json`.
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench, Ghostty, iTerm2 and Windows
- * Terminal checks are skipped, because the built themes come from the vendored
- * tokens, not from that directory. `--dist` names where the built themes,
- * `vscode/workbench-colors.js`, `ghostty/theme.js`, `iterm2/preset.js` and
- * `windows-terminal/scheme.js` are read from, and defaults to `dist/` at the
- * repository root.
+ * another one. With a directory the workbench, Ghostty, iTerm2, Zed and
+ * Windows Terminal checks are skipped, because the built themes come from the
+ * vendored tokens, not from that directory. `--dist` names where the built
+ * themes, `vscode/workbench-colors.js`, `ghostty/theme.js`, `iterm2/preset.js`,
+ * `zed/theme.js` and `windows-terminal/scheme.js` are read from, and defaults
+ * to `dist/` at the repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
- * or there were no workbench, Ghostty or Windows Terminal pairs to check.
+ * or there were no workbench, Ghostty, Zed or Windows Terminal pairs to check.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -44,6 +46,7 @@ import {
 } from "./lib/ghostty-contrast.mjs";
 import { parseItermColors } from "./lib/iterm2-colors.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
+import { checkZedContrast, parseZedThemeFamily } from "./lib/zed-contrast.mjs";
 
 /** Prints `cannot check contrast: <reason>` and exits 2. */
 function cannotCheck(error, hint = "") {
@@ -137,6 +140,18 @@ async function loadBuiltIterm2() {
   return { themes, pairs };
 }
 
+/** The built Zed theme family and its text pairs, from `distDir`. */
+async function loadBuiltZed() {
+  const file = path.join(distDir, "themes", "zed", "m3l.json");
+  const themes = parseZedThemeFamily(await readFile(file, "utf8"));
+  const module = path.join(distDir, "zed", "theme.js");
+  const { ZED_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (!Array.isArray(ZED_TEXT_PAIRS)) {
+    throw new Error(`${module} does not export ZED_TEXT_PAIRS`);
+  }
+  return { themes, pairs: ZED_TEXT_PAIRS };
+}
+
 let syntax;
 try {
   syntax = checkSyntaxContrast(await loadThemes(dtcgDir));
@@ -168,7 +183,7 @@ if (dtcgArg === undefined) {
   }
 } else {
   process.stdout.write(
-    "workbench check skipped, and the Ghostty, iTerm2 and Windows Terminal checks: the built themes come from the vendored tokens, not from the given directory\n",
+    "workbench check skipped, and the Ghostty, iTerm2, Zed and Windows Terminal checks: the built themes come from the vendored tokens, not from the given directory\n",
   );
 }
 
@@ -211,6 +226,30 @@ if (dtcgArg === undefined) {
     iterm2 = checkWorkbenchContrast(presets.themes, presets.pairs);
   } catch (error) {
     cannotCheck(error);
+  }
+}
+
+let zed = [];
+if (dtcgArg === undefined) {
+  let built;
+  try {
+    built = await loadBuiltZed();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    zed = checkZedContrast(built.themes, built.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+  if (zed.length === 0) {
+    cannotCheck(
+      `no Zed text pairs to check in ${distDir}`,
+      "; ZED_TEXT_PAIRS is empty or names no theme",
+    );
   }
 }
 
@@ -274,6 +313,7 @@ const sets = [
   { label: "workbench", results: workbench, line: workbenchLine },
   { label: "ghostty", results: ghostty, line: workbenchLine },
   { label: "iterm2", results: iterm2, line: workbenchLine },
+  { label: "zed", results: zed, line: workbenchLine },
   {
     label: "windows-terminal",
     results: windowsTerminal,

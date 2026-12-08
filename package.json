@@ -25,6 +25,7 @@
     "!dist/vscode",
     "!dist/ghostty",
     "!dist/iterm2",
+    "!dist/zed",
     "!dist/windows-terminal"
   ],
   "scripts": {

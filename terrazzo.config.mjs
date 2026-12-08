@@ -19,6 +19,9 @@ const { ghosttyThemePlugin } = await import(
 const { iterm2PresetPlugin } = await import(
   new URL("./dist/iterm2/plugin.js", import.meta.url).href
 );
+const { zedThemePlugin } = await import(
+  new URL("./dist/zed/plugin.js", import.meta.url).href
+);
 const { windowsTerminalThemePlugin } = await import(
   new URL("./dist/windows-terminal/plugin.js", import.meta.url).href
 );
@@ -30,6 +33,7 @@ export default defineConfig({
     vscodeThemePlugin(),
     ghosttyThemePlugin(),
     iterm2PresetPlugin(),
+    zedThemePlugin(),
     windowsTerminalThemePlugin(),
   ],
 });
