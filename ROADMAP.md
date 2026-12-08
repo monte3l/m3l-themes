@@ -25,13 +25,13 @@ The numbered items are in the order the project expects to do them. None of them
 3. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. (tracker: M3L-52)
 4. **Publishing.** The VS Code Marketplace and Open VSX, through Trusted Publishing. (tracker: M3L-53)
 
-The terminal ports take their ANSI colours from the mapping in [decision 0002](docs/decisions/0002-ansi-palette-from-existing-scales.md) and start once the generator exists. The editor ports follow the VS Code theme.
+The terminal ports take their ANSI colours from the mapping in [decision 0003](docs/decisions/0003-ansi-palette-from-existing-scales.md) and start once the generator exists. The editor ports follow the VS Code theme.
 
 ## Known limits
 
 - **No syntax colour roles.** m3l-design 1.6.0 says syntax-highlighting tokens are out of scope. This affects the VS Code theme's TextMate scopes and semantic tokens, and it is tracked in [#11](https://github.com/monte3l/m3l-themes/issues/11). An upstream role group, or a recorded mapping from existing scales, would change it. (tracker: M3L-6)
 - **No icon glyphs.** m3l-design has brand logos only. This affects anyone who wants a file or product icon theme, and neither is planned until a glyph set exists. (tracker: M3L-58)
-- **No 16-colour terminal palette.** m3l-design 1.6.1 has no cyan or magenta scale and no ANSI token group, so the terminal ports map the palette onto existing scales ([decision 0002](docs/decisions/0002-ansi-palette-from-existing-scales.md)). Magenta borrows the wine accent, and cyan is computed from blue and green, so m3l-design does not check it. An upstream ANSI group would replace the mapping. (tracker: M3L-59)
+- **No 16-colour terminal palette.** m3l-design 1.6.1 has no cyan or magenta scale and no ANSI token group, so the terminal ports map the palette onto existing scales ([decision 0003](docs/decisions/0003-ansi-palette-from-existing-scales.md)). Magenta borrows the wine accent, and cyan is computed from blue and green, so m3l-design does not check it. An upstream ANSI group would replace the mapping. (tracker: M3L-59)
 
 ## Unverified
 
