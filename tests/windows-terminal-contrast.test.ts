@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { renderItermColors } from "../src/iterm2/preset.js";
+import { renderIcls } from "../src/jetbrains/scheme.js";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -115,6 +116,26 @@ async function runGate(fake: FakeDist): Promise<{
       `export const WINDOWS_TERMINAL_TEXT_PAIRS = ${JSON.stringify(pairs)};\n` +
         `export const windowsTerminalSchemeName = (v) => v === "light" ? "M3L Light" : "M3L Dark";\n`,
     );
+    // A passing JetBrains scheme, because that check runs after Windows Terminal.
+    await mkdir(path.join(dist, "jetbrains"), { recursive: true });
+    await mkdir(path.join(dist, "themes", "jetbrains"), { recursive: true });
+    await writeFile(
+      path.join(dist, "jetbrains", "scheme.js"),
+      'export const JETBRAINS_TEXT_PAIRS = [{ fg: "TEXT.FOREGROUND", bg: "TEXT.BACKGROUND" }];\n',
+    );
+    for (const variant of ["light", "dark"]) {
+      await writeFile(
+        path.join(dist, "themes", "jetbrains", `m3l-${variant}.icls`),
+        renderIcls({
+          name: "x",
+          parent: "Default",
+          colors: {},
+          attributes: {
+            TEXT: { foreground: "#000000", background: "#ffffff" },
+          },
+        }),
+      );
+    }
     const result = spawnSync("node", [script, "--dist", dist], {
       encoding: "utf8",
     });

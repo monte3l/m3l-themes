@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. The VS Code, Ghostty, Zed and Windows Terminal themes and the iTerm2 presets are built, but nothing is published yet. The other targets are still to come.
+> Pre-release. The VS Code, Ghostty, Zed and Windows Terminal themes, the iTerm2 presets and the JetBrains colour schemes are built, but nothing is published yet. The other targets are still to come.
 
 ## Who is this for
 
@@ -70,7 +70,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 ### The contrast gate
 
-`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks three sets:
+`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks these sets:
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
@@ -78,6 +78,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 - **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
 - **Zed.** Every pair in `ZED_TEXT_PAIRS` (`src/zed/theme.ts`), read from the built Zed theme family (see [Zed theme](#zed-theme)).
 - **Windows Terminal.** Every pair in `WINDOWS_TERMINAL_TEXT_PAIRS` (`src/windows-terminal/scheme.ts`), read from the built schemes (see [Windows Terminal schemes](#windows-terminal-schemes)).
+- **JetBrains.** Every pair in `JETBRAINS_TEXT_PAIRS` (`src/jetbrains/scheme.ts`), read from the built colour schemes (see [JetBrains colour schemes](#jetbrains-colour-schemes)).
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
 
@@ -222,6 +223,44 @@ cp dist/themes/windows-terminal/m3l.json windows-terminal/
 ```
 
 A test fails while the committed file differs from what the generator writes, and `pnpm check:contrast` checks the built file.
+
+## JetBrains colour schemes
+
+Two editor colour schemes, `jetbrains/m3l-light.icls` and `jetbrains/m3l-dark.icls`, work in IntelliJ IDEA and the other JetBrains IDEs. They set the editor colours, the syntax colours and the console colours, the 16 ANSI colours included. They do not change the IDE's interface theme, and they are not packaged as a plugin yet.
+
+### Install
+
+1. Download the scheme you want from the `jetbrains/` folder.
+2. In the IDE, open **Settings > Editor > Color Scheme**, click the gear icon next to the scheme list and pick **Import Scheme...**, then choose the file.
+3. Pick **M3L Light** or **M3L Dark** from the scheme list.
+
+### Where the colours come from
+
+The schemes copy the colours of the built VS Code theme, so they follow the syntax roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)), the ANSI palette ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)) and the workbench mapping ([decision 0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md)) without a second mapping. `JETBRAINS_COLORS` names the VS Code colour behind each editor colour, and `JETBRAINS_ATTRIBUTES` names the syntax role or VS Code colour behind each text attribute. Both are in `src/jetbrains/scheme.ts`, and the Terrazzo plugin is `src/jetbrains/plugin.ts`.
+
+The light scheme inherits from **Default** and the dark one from **Darcula**, so every attribute the schemes leave unset keeps its parent's colour. That includes the language-specific keys the parent sets itself, such as the XML and HTML tag colours in Darcula.
+
+A JetBrains scheme stores opaque colours only, so each translucent VS Code colour is composited first: over the editor background, or over the terminal background for the console colours.
+
+`pnpm check:contrast` checks every pair in `JETBRAINS_TEXT_PAIRS` on the built schemes:
+
+- each text attribute on the editor background;
+- the editor text on the caret row, the selections, the search results, the identifier highlights and the matched brace;
+- the line numbers on the gutter;
+- the console output and each ANSI colour that carries text on the console background, and the console text on the three ANSI colours that sit on the background side.
+
+Like the VS Code gate, it does not check the syntax colours on the highlight backgrounds.
+
+### Update the committed files
+
+The `.icls` files are generated and committed, so they can be imported without a build. Never edit them by hand. After a change to the generator or a re-sync of `design/`:
+
+```sh
+pnpm build                       # writes dist/themes/jetbrains/m3l-*.icls
+cp dist/themes/jetbrains/m3l-*.icls jetbrains/
+```
+
+A test fails while the committed files differ from what the generator writes.
 
 ## Working on this repo
 
