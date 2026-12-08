@@ -12,9 +12,8 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **First stable release, 1.0.0.** One release publishes the npm package `@monte3l/themes` and the VS Code extension to the Marketplace and Open VSX, all through trusted publishing. Open VSX follows once its namespace claim clears. (tracker: M3L-50, M3L-53)
+- **Open VSX.** 1.0.0 is on npm and the VS Code Marketplace. The Open VSX listing follows once the `monte3l` namespace claim clears and the release job is re-run. (tracker: M3L-53)
 - **Icon themes.** A file icon theme and a product icon theme from the m3l-design glyph font, as [decision 0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md) records. m3l-design 1.7.0 ships the glyphs, so this is the next minor release after 1.0.0. (tracker: M3L-58)
-- **shiki on a site.** One `*.monte3l.com` site renders its code blocks with the published package. (tracker: M3L-214)
 
 ## Next 12 months
 
