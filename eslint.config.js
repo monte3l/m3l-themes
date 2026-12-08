@@ -27,8 +27,9 @@ export default defineConfig(
       // -- without this, `pnpm lint` from the main checkout also walks (and
       // can fail on) that copy's own in-progress state.
       ".claude/worktrees/**",
-      // The vendored m3l-design copy: replaced whole by sync-design.sh from
-      // the m3l-design checkout and never edited, so it is never linted.
+      // The vendored m3l-design copy: replaced whole by bin/sync-design.sh,
+      // run from an m3l-design checkout, and never edited, so it is never
+      // linted.
       "design/**",
     ],
   },
