@@ -11,6 +11,11 @@ import {
   themeFileName,
   themeName,
 } from "../src/vscode/theme.js";
+import {
+  SEMANTIC_TOKEN_ROLES,
+  type SyntaxRole,
+  syntaxColors,
+} from "../src/vscode/syntax.js";
 
 // Reads the vendored m3l-design copy (design/) and vscode/extension.json
 // read-only; nothing is written. The expected colours come from
@@ -26,6 +31,34 @@ const extensionManifest = new URL("vscode/extension.json", repoRoot);
 const CSS_BLOCK_OPENERS: Readonly<Record<ThemeVariant, string>> = {
   light: ':root, [data-theme="light"] {',
   dark: '[data-theme="dark"] {',
+};
+
+/** Each syntax role's ADR 0001 token id, per variant, pinned by hand. */
+const SYNTAX_TOKEN_IDS: Readonly<
+  Record<ThemeVariant, Readonly<Record<SyntaxRole, string>>>
+> = {
+  light: {
+    foreground: "color.text.primary",
+    punctuation: "color.text.secondary",
+    comment: "color.text.tertiary",
+    keyword: "color.accent.text",
+    type: "color.wine.600",
+    function: "color.status.info.text",
+    string: "color.status.success.text",
+    constant: "color.status.warning.text",
+    invalid: "color.status.danger.text",
+  },
+  dark: {
+    foreground: "color.text.primary",
+    punctuation: "color.text.secondary",
+    comment: "color.text.tertiary",
+    keyword: "color.accent.text",
+    type: "color.wine.300",
+    function: "color.status.info.text",
+    string: "color.status.success.text",
+    constant: "color.status.warning.text",
+    invalid: "color.status.danger.text",
+  },
 };
 
 let resolver: Resolver;
@@ -96,6 +129,43 @@ describe.each(THEME_VARIANTS)(
         ).toBeDefined();
         expect(theme.colors[key], `${key} (${tokenId})`).toBe(
           cssColorToHex(declared ?? ""),
+        );
+      }
+    });
+
+    it("colours every syntax role, scope rule and semantic token from design/tokens.css", () => {
+      const palette = paletteFromTokens(resolver.apply({ theme: variant }));
+      const theme = buildVscodeTheme(palette, variant);
+      const vars = cssBlock(CSS_BLOCK_OPENERS[variant]);
+      const expected = new Map<string, string>();
+      for (const [role, tokenId] of Object.entries(SYNTAX_TOKEN_IDS[variant])) {
+        const declared = vars.get(cssVariable(tokenId));
+        expect(
+          declared,
+          `${cssVariable(tokenId)} in the ${variant} block`,
+        ).toBeDefined();
+        expected.set(role, cssColorToHex(declared ?? ""));
+      }
+
+      expect(Object.fromEntries(expected)).toEqual(
+        syntaxColors(palette, variant),
+      );
+      expect(theme.tokenColors).toHaveLength(9);
+      for (const rule of theme.tokenColors) {
+        expect([...expected.keys()], "rule name is a role").toContain(
+          rule.name,
+        );
+        expect(rule.settings.foreground, `${rule.name ?? ""} rule`).toBe(
+          expected.get(rule.name ?? ""),
+        );
+      }
+      const semantic = Object.entries(SEMANTIC_TOKEN_ROLES);
+      expect(Object.keys(theme.semanticTokenColors)).toEqual(
+        semantic.map(([tokenType]) => tokenType),
+      );
+      for (const [tokenType, role] of semantic) {
+        expect(theme.semanticTokenColors[tokenType], tokenType).toBe(
+          expected.get(role),
         );
       }
     });
