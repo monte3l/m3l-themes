@@ -15,15 +15,19 @@
  *   Zed theme family in `dist/` (`lib/zed-contrast.mjs`).
  * - the Windows Terminal text pairs (`WINDOWS_TERMINAL_TEXT_PAIRS`, tracker:
  *   M3L-209), on the built schemes in `dist/themes/windows-terminal/m3l.json`.
+ * - the JetBrains scheme text pairs (`JETBRAINS_TEXT_PAIRS`, tracker:
+ *   M3L-211), on the built schemes in `dist/themes/jetbrains/`
+ *   (`lib/jetbrains-scheme.mjs`).
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench, Ghostty, iTerm2, Zed and
- * Windows Terminal checks are skipped, because the built themes come from the
- * vendored tokens, not from that directory. `--dist` names where the built
- * themes, `vscode/workbench-colors.js`, `ghostty/theme.js`, `iterm2/preset.js`,
- * `zed/theme.js` and `windows-terminal/scheme.js` are read from, and defaults
- * to `dist/` at the repository root.
+ * another one. With a directory the workbench, Ghostty, iTerm2, Zed, Windows
+ * Terminal and JetBrains checks are skipped, because the built themes come
+ * from the vendored tokens, not from that directory. `--dist` names where the
+ * built themes, `vscode/workbench-colors.js`, `ghostty/theme.js`,
+ * `iterm2/preset.js`, `zed/theme.js`, `windows-terminal/scheme.js` and
+ * `jetbrains/scheme.js` are read from, and defaults to `dist/` at the
+ * repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
@@ -45,6 +49,7 @@ import {
   parseGhosttyTheme,
 } from "./lib/ghostty-contrast.mjs";
 import { parseItermColors } from "./lib/iterm2-colors.mjs";
+import { parseIcls } from "./lib/jetbrains-scheme.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
 import { checkZedContrast, parseZedThemeFamily } from "./lib/zed-contrast.mjs";
 
@@ -183,7 +188,7 @@ if (dtcgArg === undefined) {
   }
 } else {
   process.stdout.write(
-    "workbench check skipped, and the Ghostty, iTerm2, Zed and Windows Terminal checks: the built themes come from the vendored tokens, not from the given directory\n",
+    "workbench check skipped, and the Ghostty, iTerm2, Zed, Windows Terminal and JetBrains checks: the built themes come from the vendored tokens, not from the given directory\n",
   );
 }
 
@@ -303,6 +308,55 @@ if (dtcgArg === undefined) {
   }
 }
 
+/** The built JetBrains schemes' colours and text pairs, from `distDir`. */
+async function loadBuiltJetbrains() {
+  const colorsOf = async (variant) => {
+    const file = path.join(
+      distDir,
+      "themes",
+      "jetbrains",
+      `m3l-${variant}.icls`,
+    );
+    return parseIcls(await readFile(file, "utf8"));
+  };
+  const themes = {
+    light: await colorsOf("light"),
+    dark: await colorsOf("dark"),
+  };
+  const module = path.join(distDir, "jetbrains", "scheme.js");
+  const { JETBRAINS_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (
+    !Array.isArray(JETBRAINS_TEXT_PAIRS) ||
+    JETBRAINS_TEXT_PAIRS.length === 0
+  ) {
+    throw new Error(`${module} exports no JETBRAINS_TEXT_PAIRS`);
+  }
+  const pairs = JETBRAINS_TEXT_PAIRS.map(({ fg, bg, themes: only }) => ({
+    fg,
+    bg: [bg],
+    ...(only === undefined ? {} : { themes: only }),
+  }));
+  return { themes, pairs };
+}
+
+let jetbrains = [];
+if (dtcgArg === undefined) {
+  let schemes;
+  try {
+    schemes = await loadBuiltJetbrains();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    jetbrains = checkWorkbenchContrast(schemes.themes, schemes.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+}
+
 const syntaxLine = (r) =>
   `${r.theme.padEnd(5)} ${r.role.padEnd(11)} on ${r.surface}: ${r.fg} on ${r.bg} = ${r.ratio.toFixed(2)}:1`;
 const workbenchLine = (r) =>
@@ -319,6 +373,7 @@ const sets = [
     results: windowsTerminal,
     line: workbenchLine,
   },
+  { label: "jetbrains", results: jetbrains, line: workbenchLine },
 ].filter((set) => set.results.length > 0);
 
 let failed = false;

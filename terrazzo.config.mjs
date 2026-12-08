@@ -25,6 +25,9 @@ const { zedThemePlugin } = await import(
 const { windowsTerminalThemePlugin } = await import(
   new URL("./dist/windows-terminal/plugin.js", import.meta.url).href
 );
+const { jetbrainsSchemePlugin } = await import(
+  new URL("./dist/jetbrains/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
@@ -35,5 +38,6 @@ export default defineConfig({
     iterm2PresetPlugin(),
     zedThemePlugin(),
     windowsTerminalThemePlugin(),
+    jetbrainsSchemePlugin(),
   ],
 });
