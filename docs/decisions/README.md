@@ -11,4 +11,4 @@ says so, and the old one is marked superseded with a link forward.
 
 | Record | Status | Decision |
 | ------ | ------ | -------- |
-| Replace this row with the first record, or delete it | accepted | One line |
+| [0003](0003-publish-both-registries.md) | proposed | Publish the VS Code theme to the Marketplace and Open VSX from one release |
