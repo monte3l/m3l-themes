@@ -16,7 +16,7 @@ function color(id: string, hex: string): TokenNormalized {
   } as unknown as TokenNormalized;
 }
 
-/** Every token the skeleton WORKBENCH_COLORS maps, one colour per variant. */
+/** Every token WORKBENCH_COLORS and the syntax roles map, one colour per variant. */
 function tokenSet(surface: string, text: string): TokenNormalizedSet {
   return Object.fromEntries(
     [
@@ -25,6 +25,15 @@ function tokenSet(surface: string, text: string): TokenNormalizedSet {
       color("color.surface.default", surface),
       color("color.surface.subtle", "#faf5f7"),
       color("color.surface.sunken", "#ece6e8"),
+      color("color.text.secondary", "#554d50"),
+      color("color.text.tertiary", "#6f6669"),
+      color("color.accent.text", "#692747"),
+      color("color.wine.600", "#8f3c63"),
+      color("color.wine.300", "#e799b9"),
+      color("color.status.info.text", "#065da0"),
+      color("color.status.success.text", "#086d31"),
+      color("color.status.warning.text", "#7d4f0a"),
+      color("color.status.danger.text", "#963730"),
     ].map((t) => [t.id, t]),
   );
 }
@@ -101,11 +110,11 @@ describe("vscodeThemePlugin", () => {
   });
 
   it.each([
-    [0, "M3L Light", "light", "#fefcfd", "#1a1617"],
-    [1, "M3L Dark", "dark", "#120e10", "#faf5f7"],
+    [0, "M3L Light", "light", "#fefcfd", "#1a1617", "#8f3c63"],
+    [1, "M3L Dark", "dark", "#120e10", "#faf5f7", "#e799b9"],
   ] as const)(
     "file %i is the %s theme as two-space JSON with a trailing newline",
-    async (index, name, type, background, foreground) => {
+    async (index, name, type, background, foreground, typeColor) => {
       const { options, written } = fakeBuild(byTheme);
 
       await runBuild(vscodeThemePlugin(), options);
@@ -119,12 +128,33 @@ describe("vscodeThemePlugin", () => {
         $schema: "vscode://schemas/color-theme",
         name,
         type,
+        semanticHighlighting: true,
         colors: {
           "editor.background": background,
           "editor.foreground": foreground,
           focusBorder: "#692746",
         },
-        tokenColors: [],
+        tokenColors: [
+          { name: "foreground", settings: { foreground } },
+          { name: "punctuation", settings: { foreground: "#554d50" } },
+          { name: "comment", settings: { foreground: "#6f6669" } },
+          { name: "keyword", settings: { foreground: "#692747" } },
+          { name: "type", settings: { foreground: typeColor } },
+          { name: "function", settings: { foreground: "#065da0" } },
+          { name: "string", settings: { foreground: "#086d31" } },
+          { name: "constant", settings: { foreground: "#7d4f0a" } },
+          { name: "invalid", settings: { foreground: "#963730" } },
+        ],
+        semanticTokenColors: {
+          variable: foreground,
+          operator: "#554d50",
+          comment: "#6f6669",
+          keyword: "#692747",
+          type: typeColor,
+          function: "#065da0",
+          string: "#086d31",
+          number: "#7d4f0a",
+        },
       });
     },
   );

@@ -2,6 +2,12 @@
  * Builds VS Code colour theme documents from an m3l {@link Palette}.
  */
 import type { Palette } from "./palette.js";
+import {
+  SEMANTIC_TOKEN_ROLES,
+  SYNTAX_ROLE_NAMES,
+  TEXTMATE_SCOPES,
+  syntaxColors,
+} from "./syntax.js";
 
 /**
  * The theme variants generated, in build order.
@@ -57,7 +63,10 @@ export const WORKBENCH_COLORS: Readonly<Record<string, string>> = {
  * ```ts
  * import type { TokenColor } from "./theme.js";
  *
- * const rule: TokenColor = { scope: "comment", settings: { fontStyle: "italic" } };
+ * const rule: TokenColor = {
+ *   scope: "entity.name.function",
+ *   settings: { foreground: "#065da0" },
+ * };
  * ```
  */
 export interface TokenColor {
@@ -80,8 +89,10 @@ export interface TokenColor {
  *   $schema: "vscode://schemas/color-theme",
  *   name: "M3L Dark",
  *   type: "dark",
+ *   semanticHighlighting: true,
  *   colors: {},
  *   tokenColors: [],
+ *   semanticTokenColors: {},
  * };
  * ```
  */
@@ -92,10 +103,14 @@ export interface VscodeColorTheme {
   name: string;
   /** Whether VS Code treats the theme as light or dark. */
   type: ThemeVariant;
+  /** Turns on semantic highlighting for languages that provide it. */
+  semanticHighlighting: true;
   /** Workbench colour key to colour string. */
   colors: Record<string, string>;
   /** Syntax highlighting rules. */
   tokenColors: TokenColor[];
+  /** Semantic token type to colour string. */
+  semanticTokenColors: Record<string, string>;
 }
 
 /**
@@ -138,13 +153,16 @@ export function themeFileName(variant: ThemeVariant): string {
 
 /**
  * Builds a VS Code colour theme for `variant`, filling every
- * {@link WORKBENCH_COLORS} key from `palette`.
+ * {@link WORKBENCH_COLORS} key from `palette`, and colouring every syntax
+ * role's TextMate scopes and semantic token types (see `./syntax.ts`).
  *
  * @param palette - token id to colour string, see `paletteFromTokens`.
  * @param variant - the theme variant being built.
- * @returns the theme document; `tokenColors` is empty for now.
- * @throws Error naming the VS Code key and the token id when a mapped token
- *   is not an own key of `palette`.
+ * @returns the theme document, with one `tokenColors` rule per syntax role
+ *   and no font styles.
+ * @throws Error naming the VS Code key and the token id when a workbench
+ *   token is not an own key of `palette`, or naming the syntax role and the
+ *   token id when a syntax token is not.
  *
  * @example
  * ```ts
@@ -173,11 +191,23 @@ export function buildVscodeTheme(
     }
     colors[key] = value;
   }
+  const roleColors = syntaxColors(palette, variant);
+  const tokenColors: TokenColor[] = SYNTAX_ROLE_NAMES.map((role) => ({
+    name: role,
+    scope: [...TEXTMATE_SCOPES[role]],
+    settings: { foreground: roleColors[role] },
+  }));
+  const semanticTokenColors: Record<string, string> = {};
+  for (const [tokenType, role] of Object.entries(SEMANTIC_TOKEN_ROLES)) {
+    semanticTokenColors[tokenType] = roleColors[role];
+  }
   return {
     $schema: "vscode://schemas/color-theme",
     name: themeName(variant),
     type: variant,
+    semanticHighlighting: true,
     colors,
-    tokenColors: [],
+    tokenColors,
+    semanticTokenColors,
   };
 }
