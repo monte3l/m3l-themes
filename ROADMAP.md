@@ -12,7 +12,7 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It starts with the Terrazzo spike ([#10](https://github.com/monte3l/m3l-themes/issues/10)) and needs a source for syntax colours ([#11](https://github.com/monte3l/m3l-themes/issues/11)). (tracker: M3L-8, M3L-7, M3L-6)
+- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It starts with the Terrazzo spike ([#10](https://github.com/monte3l/m3l-themes/issues/10)) and takes its syntax colours from the mapping in [decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md). (tracker: M3L-8, M3L-7, M3L-6)
 
 ## Next 12 months
 
@@ -29,7 +29,7 @@ The ports need the ANSI palette change in m3l-design (see Known limits). If it i
 
 ## Known limits
 
-- **No syntax colour roles.** m3l-design 1.6.0 says syntax-highlighting tokens are out of scope. This affects the VS Code theme's TextMate scopes and semantic tokens, and it is tracked in [#11](https://github.com/monte3l/m3l-themes/issues/11). An upstream role group, or a recorded mapping from existing scales, would change it. (tracker: M3L-6)
+- **No syntax colour roles.** m3l-design 1.6.1 has no syntax role group, so the VS Code theme maps its TextMate scopes and semantic tokens onto existing accent, status and text roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)). Strings and constants borrow the success and warning colours, and a change to those tokens changes the syntax colours too. An upstream syntax role group would replace the mapping. (tracker: M3L-6)
 - **No icon glyphs.** m3l-design has brand logos only. This affects anyone who wants a file or product icon theme, and neither is planned until a glyph set exists. (tracker: M3L-58)
 - **No 16-colour terminal palette.** m3l-design lacks cyan and magenta scales and an ANSI token group. This affects terminal users, and an upstream m3l-design release with either would change it. (tracker: M3L-59)
 
