@@ -36,6 +36,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # typescript stays on 6.x on purpose: typescript-eslint's peer range is
+    # ">=4.8.4 <6.1.0", and TypeScript 7 ships no JS API, so a 7.x bump breaks
+    # typed linting. Remove this ignore once typescript-eslint's peer range
+    # names 7.x (docs/research/typescript-refresh.md).
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   # The pinned wrangler of the docs deploy (tools/deploy): Dependabot reads a
   # lockfile here, never under the root .github/.
