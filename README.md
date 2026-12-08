@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. The VS Code theme is built, but nothing is published yet. The other targets are still to come.
+> Pre-release. The VS Code and Ghostty themes are built, but nothing is published yet. The other targets are still to come.
 
 ## Who is this for
 
@@ -74,6 +74,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
+- **Ghostty.** Every pair in `GHOSTTY_TEXT_PAIRS` (`src/ghostty/theme.ts`), read from the built Ghostty theme files (see [Ghostty theme](#ghostty-theme)).
 - **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
@@ -84,6 +85,45 @@ When you add or remap a workbench key that VS Code draws text with, add a `TEXT_
 ```
 
 Then run `pnpm check:contrast`. Fix a failing pair by choosing another token in the mapping, never by removing the pair or lowering the floor.
+
+## Ghostty theme
+
+Two [Ghostty](https://ghostty.org) themes, `m3l-light` and `m3l-dark`, are in `ghostty/`. Each sets the 16 ANSI colours, the background and foreground, the cursor and the selection.
+
+### Install
+
+Copy both files into `~/.config/ghostty/themes/` (or `$XDG_CONFIG_HOME/ghostty/themes/`), then set the theme in your Ghostty config. Ghostty switches between them with the system appearance:
+
+```ini
+theme = light:m3l-light,dark:m3l-dark
+```
+
+### Where the colours come from
+
+Every Ghostty colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)). Ghostty takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
+
+| Ghostty option         | VS Code colour                                 |
+| ---------------------- | ---------------------------------------------- |
+| `palette = 0` to `15`  | The 16 `terminal.ansi*` colours, in ANSI order |
+| `background`           | `terminal.background`                          |
+| `foreground`           | `terminal.foreground`                          |
+| `cursor-color`         | `terminalCursor.foreground`                    |
+| `cursor-text`          | `terminalCursor.background`                    |
+| `selection-background` | `terminal.selectionBackground`, composited     |
+| `selection-foreground` | `terminal.selectionForeground`                 |
+
+The mapping is `GHOSTTY_COLORS` in `src/ghostty/theme.ts`, and the Terrazzo plugin is `src/ghostty/plugin.ts`.
+
+### Update the committed files
+
+The files in `ghostty/` are generated and committed, so they can be installed without a build. Never edit them by hand. After a change to the generator or a re-sync of `design/`:
+
+```sh
+pnpm build                              # writes dist/themes/ghostty/m3l-light and m3l-dark
+cp dist/themes/ghostty/m3l-* ghostty/
+```
+
+A test fails while the committed files differ from what the generator writes, and `pnpm check:contrast` checks the built files.
 
 ## iTerm2 presets
 

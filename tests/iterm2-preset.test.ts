@@ -349,6 +349,19 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
         'export const TEXT_PAIRS = [{ fg: "fg", bg: ["bg"] }];\n',
       );
       await writeFile(path.join(dir, "iterm2", "preset.js"), pairs);
+      // A passing Ghostty theme, because the Ghostty check runs first.
+      await mkdir(path.join(dir, "ghostty"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
+      await writeFile(
+        path.join(dir, "ghostty", "theme.js"),
+        'export const GHOSTTY_TEXT_PAIRS = [{ fg: "foreground", bg: "background" }];\n',
+      );
+      for (const variant of THEME_VARIANTS) {
+        await writeFile(
+          path.join(dir, "themes", "ghostty", `m3l-${variant}`),
+          "foreground = #000000\nbackground = #ffffff\n",
+        );
+      }
       body(dir);
     } finally {
       await rm(dir, { recursive: true, force: true });

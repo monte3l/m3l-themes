@@ -6,20 +6,23 @@
  * - the syntax colours on every surface, from the tokens (`lib/contrast.mjs`);
  * - the VS Code workbench text pairs (`TEXT_PAIRS`), on the built themes in
  *   `dist/` (`lib/workbench-contrast.mjs`), so run `pnpm build` first. The
- *   check reads whatever build is there: a stale build gives a stale result;
+ *   check reads whatever build is there: a stale build gives a stale result.
+ * - the Ghostty text pairs (`GHOSTTY_TEXT_PAIRS`, tracker: M3L-207), on the
+ *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
  * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
- *   the built presets in `dist/themes/iterm2/`, the same way.
+ *   the built presets in `dist/themes/iterm2/` (`lib/iterm2-colors.mjs`).
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench and iTerm2 checks are skipped, because the
- * built themes come from the vendored tokens, not from that directory.
- * `--dist` names where the built themes, `vscode/workbench-colors.js` and
- * `iterm2/preset.js` are read from, and defaults to `dist/` at the repository root.
+ * another one. With a directory the workbench, Ghostty and iTerm2 checks are
+ * skipped, because the built themes come from the vendored tokens, not from
+ * that directory. `--dist` names where the built themes,
+ * `vscode/workbench-colors.js`, `ghostty/theme.js` and `iterm2/preset.js` are
+ * read from, and defaults to `dist/` at the repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
- * or there were no workbench pairs to check.
+ * or there were no workbench or Ghostty pairs to check.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -32,6 +35,10 @@ import {
   TEXT_FLOOR,
 } from "./lib/contrast.mjs";
 import { repoRoot } from "./lib/report.mjs";
+import {
+  checkGhosttyContrast,
+  parseGhosttyTheme,
+} from "./lib/ghostty-contrast.mjs";
 import { parseItermColors } from "./lib/iterm2-colors.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
 
@@ -84,6 +91,21 @@ async function loadBuiltWorkbench() {
   return { themes, pairs: TEXT_PAIRS };
 }
 
+/** The built Ghostty themes and their text pairs, from `distDir`. */
+async function loadBuiltGhostty() {
+  const themeOf = async (variant) => {
+    const file = path.join(distDir, "themes", "ghostty", `m3l-${variant}`);
+    return parseGhosttyTheme(await readFile(file, "utf8"));
+  };
+  const themes = { light: await themeOf("light"), dark: await themeOf("dark") };
+  const module = path.join(distDir, "ghostty", "theme.js");
+  const { GHOSTTY_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (!Array.isArray(GHOSTTY_TEXT_PAIRS)) {
+    throw new Error(`${module} does not export GHOSTTY_TEXT_PAIRS`);
+  }
+  return { themes, pairs: GHOSTTY_TEXT_PAIRS };
+}
+
 /** The built iTerm2 presets' colours and text pairs, from `distDir`. */
 async function loadBuiltIterm2() {
   const colorsOf = async (variant) => {
@@ -120,7 +142,6 @@ try {
 }
 
 let workbench = [];
-let iterm2 = [];
 if (dtcgArg === undefined) {
   let built;
   try {
@@ -142,6 +163,38 @@ if (dtcgArg === undefined) {
       "; TEXT_PAIRS is empty or names no theme",
     );
   }
+} else {
+  process.stdout.write(
+    "workbench check skipped, and the Ghostty and iTerm2 checks: the built themes come from the vendored tokens, not from the given directory\n",
+  );
+}
+
+let ghostty = [];
+if (dtcgArg === undefined) {
+  let built;
+  try {
+    built = await loadBuiltGhostty();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    ghostty = checkGhosttyContrast(built.themes, built.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+  if (ghostty.length === 0) {
+    cannotCheck(
+      `no Ghostty text pairs to check in ${distDir}`,
+      "; GHOSTTY_TEXT_PAIRS is empty or names no theme",
+    );
+  }
+}
+
+let iterm2 = [];
+if (dtcgArg === undefined) {
   let presets;
   try {
     presets = await loadBuiltIterm2();
@@ -156,10 +209,6 @@ if (dtcgArg === undefined) {
   } catch (error) {
     cannotCheck(error);
   }
-} else {
-  process.stdout.write(
-    "workbench check skipped, and the iterm2 check: the built themes come from the vendored tokens, not from the given directory\n",
-  );
 }
 
 const syntaxLine = (r) =>
@@ -170,6 +219,7 @@ const workbenchLine = (r) =>
 const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
+  { label: "ghostty", results: ghostty, line: workbenchLine },
   { label: "iterm2", results: iterm2, line: workbenchLine },
 ].filter((set) => set.results.length > 0);
 

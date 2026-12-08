@@ -13,6 +13,9 @@ import { defineConfig } from "@terrazzo/cli";
 const { vscodeThemePlugin } = await import(
   new URL("./dist/vscode/plugin.js", import.meta.url).href
 );
+const { ghosttyThemePlugin } = await import(
+  new URL("./dist/ghostty/plugin.js", import.meta.url).href
+);
 const { iterm2PresetPlugin } = await import(
   new URL("./dist/iterm2/plugin.js", import.meta.url).href
 );
@@ -20,5 +23,5 @@ const { iterm2PresetPlugin } = await import(
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
   outDir: "./dist/themes/",
-  plugins: [vscodeThemePlugin(), iterm2PresetPlugin()],
+  plugins: [vscodeThemePlugin(), ghosttyThemePlugin(), iterm2PresetPlugin()],
 });
