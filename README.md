@@ -119,13 +119,43 @@ const html = highlighter.codeToHtml("const answer = 42;", {
 > [!NOTE]
 > The package is not on npm yet. `release.yml` publishes it through npm trusted publishing once the first release pull request merges (tracker: M3L-50).
 
+## Install a terminal theme with one command
+
+The npm package carries an install command for Ghostty, iTerm2 and Windows Terminal. It copies the theme into the place the terminal reads it from and, where the terminal allows, makes it the active theme. It needs only Node.js, with no other dependency.
+
+```sh
+npx @monte3l/themes install ghostty            # light and dark, follows the system appearance
+npx @monte3l/themes install iterm2 --dark      # only the dark colours
+npx @monte3l/themes install windows-terminal --dry-run
+```
+
+| Option      | Effect                                                          |
+| ----------- | --------------------------------------------------------------- |
+| `--both`    | Light and dark, switched by the system appearance. The default. |
+| `--light`   | The light theme only.                                           |
+| `--dark`    | The dark theme only.                                            |
+| `--dry-run` | Prints what would change and writes nothing.                    |
+
+Every changed file is printed with its path. Before it changes a file that already exists, the command saves a copy as `<file>.m3l-backup-<time>`, so you can always go back. The copy sits next to the file, except for files in a folder the terminal reads in full (the Ghostty `themes` folder and the iTerm2 `DynamicProfiles` folder): those copies go to an `m3l-backups` folder beside it, so the terminal never loads them. A file that is a symbolic link stays a link, and its permissions are kept. Running it again changes nothing and reports each file as `unchanged`.
+
+| Terminal         | Systems      | What the command writes                                                                                                                                                                                                                                                                                     |
+| ---------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ghostty          | macOS, Linux | The theme files into `$XDG_CONFIG_HOME/ghostty/themes/` (`~/.config/ghostty/themes/` by default), and a `theme =` line in the config file Ghostty uses. An existing `theme =` line is replaced, and every other line is kept.                                                                               |
+| iTerm2           | macOS        | A Dynamic Profile named **M3L** (or **M3L Light** or **M3L Dark**) in `~/Library/Application Support/iTerm2/DynamicProfiles/m3l.plist`. Your iTerm2 preferences file is not touched, so make the profile your default by hand (below).                                                                      |
+| Windows Terminal | Windows      | The schemes as a fragment in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\m3l-themes\m3l.json`, and `profiles.defaults.colorScheme` in each `settings.json` it finds (stable, Preview and unpackaged installs). A `settings.json` whose `profiles` is a list, the old format, is skipped and named. |
+
+> [!NOTE]
+> Two steps stay manual. In iTerm2, open **Settings > Profiles**, select the M3L profile, then **Other Actions > Set as Default**. In Windows Terminal, a profile that sets its own `colorScheme` keeps it; the command lists those profiles. Windows Terminal also drops comments when the command rewrites `settings.json`, so they are only in the backup. In Ghostty, a `theme` line in a file loaded with `config-file` comes later and wins over the line the command writes.
+
+From a clone, before the package is published, build first and run the same command with `node dist/install/bin.js install <terminal>`.
+
 ## Ghostty theme
 
 Two [Ghostty](https://ghostty.org) themes, `m3l-light` and `m3l-dark`, are in `ghostty/`. Each sets the 16 ANSI colours, the background and foreground, the cursor and the selection.
 
 ### Install
 
-Copy both files into `~/.config/ghostty/themes/` (or `$XDG_CONFIG_HOME/ghostty/themes/`), then set the theme in your Ghostty config. Ghostty switches between them with the system appearance:
+Run `npx @monte3l/themes install ghostty` (see [Install a terminal theme with one command](#install-a-terminal-theme-with-one-command)). To install by hand, copy both files into `~/.config/ghostty/themes/` (or `$XDG_CONFIG_HOME/ghostty/themes/`), then set the theme in your Ghostty config. Ghostty switches between them with the system appearance:
 
 ```ini
 theme = light:m3l-light,dark:m3l-dark
@@ -161,6 +191,8 @@ A test fails while the committed files differ from what the generator writes, an
 ## iTerm2 presets
 
 Two colour presets, `iterm2/m3l-light.itermcolors` and `iterm2/m3l-dark.itermcolors`, carry the same terminal colours as the VS Code theme: the 16 ANSI colours of [decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md), the background and foreground, the cursor, the selection and the link colour.
+
+Run `npx @monte3l/themes install iterm2` to add them as a Dynamic Profile (see [Install a terminal theme with one command](#install-a-terminal-theme-with-one-command)). To import a preset by hand:
 
 1. Download the preset you want from the `iterm2/` folder.
 2. In iTerm2, open **Settings > Profiles > Colors**, open **Color Presets...**, pick **Import...** and choose the file. Import both to have both.
@@ -220,7 +252,7 @@ Two [Windows Terminal](https://learn.microsoft.com/windows/terminal/customize-se
 
 ### Install
 
-The file is a [JSON fragment extension](https://learn.microsoft.com/windows/terminal/json-fragment-extensions). Copy it to `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\m3l-themes\m3l.json` and restart Windows Terminal, and both schemes appear in its settings. To install by hand instead, copy the two objects in its `schemes` array into the `schemes` array of your `settings.json`.
+Run `npx @monte3l/themes install windows-terminal` (see [Install a terminal theme with one command](#install-a-terminal-theme-with-one-command)). To install by hand: the file is a [JSON fragment extension](https://learn.microsoft.com/windows/terminal/json-fragment-extensions). Copy it to `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\m3l-themes\m3l.json` and restart Windows Terminal, and both schemes appear in its settings. To install by hand instead, copy the two objects in its `schemes` array into the `schemes` array of your `settings.json`.
 
 To follow the app theme, give a profile both schemes:
 

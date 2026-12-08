@@ -28,7 +28,14 @@
     "./vscode/dark.json": "./dist/themes/vscode/m3l-dark.json",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "m3l-themes": "./dist/install/bin.js"
+  },
   "files": [
+    "dist/install/*.js",
+    "dist/themes/ghostty",
+    "dist/themes/iterm2",
+    "dist/themes/windows-terminal",
     "dist/themes/vscode"
   ],
   "publishConfig": {
