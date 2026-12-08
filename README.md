@@ -70,10 +70,11 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 ### The contrast gate
 
-`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks two sets:
+`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks three sets:
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
+- **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
 
@@ -83,6 +84,18 @@ When you add or remap a workbench key that VS Code draws text with, add a `TEXT_
 ```
 
 Then run `pnpm check:contrast`. Fix a failing pair by choosing another token in the mapping, never by removing the pair or lowering the floor.
+
+## iTerm2 presets
+
+Two colour presets, `iterm2/m3l-light.itermcolors` and `iterm2/m3l-dark.itermcolors`, carry the same terminal colours as the VS Code theme: the 16 ANSI colours of [decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md), the background and foreground, the cursor, the selection and the link colour.
+
+1. Download the preset you want from the `iterm2/` folder.
+2. In iTerm2, open **Settings > Profiles > Colors**, open **Color Presets...**, pick **Import...** and choose the file. Import both to have both.
+3. Pick **m3l-light** or **m3l-dark** from the same **Color Presets...** menu.
+
+The presets are generated, never edited by hand. `pnpm build` writes them to `dist/themes/iterm2/` from `src/iterm2/`, which reads the terminal colours of the built VS Code theme, so the two never drift apart. The copies in `iterm2/` are committed so that they can be downloaded without a build, and a test fails when they differ from a fresh build. After a change, run `pnpm build` and copy `dist/themes/iterm2/*.itermcolors` to `iterm2/`.
+
+iTerm2 draws every preset colour opaque, so the translucent VS Code selection colour is composited over the background first. `pnpm check:contrast` checks every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`) on the built presets: each ANSI colour that carries text on the background, the foreground on the three ANSI colours that sit on the background side, the cursor text on the cursor, the selected text on the selection and the link colour on the background.
 
 ## Working on this repo
 

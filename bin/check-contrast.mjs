@@ -6,14 +6,16 @@
  * - the syntax colours on every surface, from the tokens (`lib/contrast.mjs`);
  * - the VS Code workbench text pairs (`TEXT_PAIRS`), on the built themes in
  *   `dist/` (`lib/workbench-contrast.mjs`), so run `pnpm build` first. The
- *   check reads whatever build is there: a stale build gives a stale result.
+ *   check reads whatever build is there: a stale build gives a stale result;
+ * - the iTerm2 preset text pairs (`ITERM2_TEXT_PAIRS`, tracker: M3L-208), on
+ *   the built presets in `dist/themes/iterm2/`, the same way.
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench check is skipped, because the
+ * another one. With a directory the workbench and iTerm2 checks are skipped, because the
  * built themes come from the vendored tokens, not from that directory.
- * `--dist` names where the built themes and `vscode/workbench-colors.js` are
- * read from, and defaults to `dist/` at the repository root.
+ * `--dist` names where the built themes, `vscode/workbench-colors.js` and
+ * `iterm2/preset.js` are read from, and defaults to `dist/` at the repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
@@ -30,6 +32,7 @@ import {
   TEXT_FLOOR,
 } from "./lib/contrast.mjs";
 import { repoRoot } from "./lib/report.mjs";
+import { parseItermColors } from "./lib/iterm2-colors.mjs";
 import { checkWorkbenchContrast } from "./lib/workbench-contrast.mjs";
 
 /** Prints `cannot check contrast: <reason>` and exits 2. */
@@ -81,6 +84,34 @@ async function loadBuiltWorkbench() {
   return { themes, pairs: TEXT_PAIRS };
 }
 
+/** The built iTerm2 presets' colours and text pairs, from `distDir`. */
+async function loadBuiltIterm2() {
+  const colorsOf = async (variant) => {
+    const file = path.join(
+      distDir,
+      "themes",
+      "iterm2",
+      `m3l-${variant}.itermcolors`,
+    );
+    return parseItermColors(await readFile(file, "utf8"));
+  };
+  const themes = {
+    light: await colorsOf("light"),
+    dark: await colorsOf("dark"),
+  };
+  const module = path.join(distDir, "iterm2", "preset.js");
+  const { ITERM2_TEXT_PAIRS } = await import(pathToFileURL(module).href);
+  if (!Array.isArray(ITERM2_TEXT_PAIRS) || ITERM2_TEXT_PAIRS.length === 0) {
+    throw new Error(`${module} exports no ITERM2_TEXT_PAIRS`);
+  }
+  const pairs = ITERM2_TEXT_PAIRS.map(({ fg, bg, themes: only }) => ({
+    fg,
+    bg: [bg],
+    ...(only === undefined ? {} : { themes: only }),
+  }));
+  return { themes, pairs };
+}
+
 let syntax;
 try {
   syntax = checkSyntaxContrast(await loadThemes(dtcgDir));
@@ -89,6 +120,7 @@ try {
 }
 
 let workbench = [];
+let iterm2 = [];
 if (dtcgArg === undefined) {
   let built;
   try {
@@ -110,9 +142,23 @@ if (dtcgArg === undefined) {
       "; TEXT_PAIRS is empty or names no theme",
     );
   }
+  let presets;
+  try {
+    presets = await loadBuiltIterm2();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    iterm2 = checkWorkbenchContrast(presets.themes, presets.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
 } else {
   process.stdout.write(
-    "workbench check skipped: the built themes come from the vendored tokens, not from the given directory\n",
+    "workbench check skipped, and the iterm2 check: the built themes come from the vendored tokens, not from the given directory\n",
   );
 }
 
@@ -124,6 +170,7 @@ const workbenchLine = (r) =>
 const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
+  { label: "iterm2", results: iterm2, line: workbenchLine },
 ].filter((set) => set.results.length > 0);
 
 let failed = false;
