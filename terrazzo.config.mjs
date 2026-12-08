@@ -13,9 +13,12 @@ import { defineConfig } from "@terrazzo/cli";
 const { vscodeThemePlugin } = await import(
   new URL("./dist/vscode/plugin.js", import.meta.url).href
 );
+const { ghosttyThemePlugin } = await import(
+  new URL("./dist/ghostty/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
   outDir: "./dist/themes/",
-  plugins: [vscodeThemePlugin()],
+  plugins: [vscodeThemePlugin(), ghosttyThemePlugin()],
 });
