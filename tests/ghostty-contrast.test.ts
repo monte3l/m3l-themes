@@ -8,6 +8,7 @@ import {
   parseGhosttyTheme,
 } from "../bin/lib/ghostty-contrast.mjs";
 import { renderItermColors } from "../src/iterm2/preset.js";
+import { renderIcls } from "../src/jetbrains/scheme.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const script = path.join(repoRoot, "bin", "check-contrast.mjs");
@@ -128,6 +129,27 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
           ],
         }),
       );
+      // A passing JetBrains scheme, so the JetBrains check that runs after
+      // this one does not stop the script.
+      await mkdir(path.join(dir, "jetbrains"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "jetbrains"), { recursive: true });
+      await writeFile(
+        path.join(dir, "jetbrains", "scheme.js"),
+        'export const JETBRAINS_TEXT_PAIRS = [{ fg: "TEXT.FOREGROUND", bg: "TEXT.BACKGROUND" }];\n',
+      );
+      for (const variant of ["light", "dark"]) {
+        await writeFile(
+          path.join(dir, "themes", "jetbrains", `m3l-${variant}.icls`),
+          renderIcls({
+            name: "x",
+            parent: "Default",
+            colors: {},
+            attributes: {
+              TEXT: { foreground: "#000000", background: "#ffffff" },
+            },
+          }),
+        );
+      }
       if (ghostty !== undefined) {
         await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
         for (const variant of ["light", "dark"]) {
