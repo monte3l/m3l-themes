@@ -120,7 +120,9 @@ export default defineConfig(
     },
   },
   {
-    files: ["**/*.mjs", "**/*.js"],
+    // A hand-written .d.mts types a bin/lib module for the tests. No
+    // tsconfig project includes it, so the type-aware rules cannot run on it.
+    files: ["**/*.mjs", "**/*.js", "**/*.d.mts"],
     ...configs.disableTypeChecked,
   },
   {

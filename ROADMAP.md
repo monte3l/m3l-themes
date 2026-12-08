@@ -22,7 +22,7 @@ The numbered items are in the order the project expects to do them. None of them
 
 1. **shiki theme on npm.** The same theme JSON, for code blocks on the `*.monte3l.com` sites. (tracker: M3L-50)
 2. **Terminal and editor ports.** Ghostty, iTerm2, Windows Terminal, Zed and JetBrains. (tracker: M3L-51)
-3. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. (tracker: M3L-52)
+3. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. `pnpm check:contrast` already checks the nine syntax colour roles on every surface in both themes. The workbench and terminal colour pairs join it when those themes are generated. (tracker: M3L-52)
 4. **Publishing.** The VS Code Marketplace and Open VSX, through Trusted Publishing. (tracker: M3L-53)
 
 The ports need the ANSI palette change in m3l-design (see Known limits). If it is not accepted, they wait and the other items go ahead without them.
