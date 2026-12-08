@@ -19,9 +19,17 @@ const { ghosttyThemePlugin } = await import(
 const { iterm2PresetPlugin } = await import(
   new URL("./dist/iterm2/plugin.js", import.meta.url).href
 );
+const { zedThemePlugin } = await import(
+  new URL("./dist/zed/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
   outDir: "./dist/themes/",
-  plugins: [vscodeThemePlugin(), ghosttyThemePlugin(), iterm2PresetPlugin()],
+  plugins: [
+    vscodeThemePlugin(),
+    ghosttyThemePlugin(),
+    iterm2PresetPlugin(),
+    zedThemePlugin(),
+  ],
 });

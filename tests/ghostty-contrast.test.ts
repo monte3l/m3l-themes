@@ -68,7 +68,7 @@ describe("checkGhosttyContrast", () => {
 });
 
 describe("bin/check-contrast.mjs on the Ghostty themes", () => {
-  /** A --dist with a passing workbench, and Ghostty files from `ghostty`. */
+  /** A --dist with a passing workbench and Zed family, and Ghostty files from `ghostty`. */
   async function withDist(
     ghostty: string | undefined,
     pairs: string,
@@ -110,6 +110,24 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
           }),
         );
       }
+      // A passing Zed theme family, so the Zed check after the iTerm2 one
+      // does not stop the script.
+      await mkdir(path.join(dir, "zed"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "zed"), { recursive: true });
+      await writeFile(
+        path.join(dir, "zed", "theme.js"),
+        'export const ZED_TEXT_PAIRS = [{ fg: "a", bg: ["b"] }];\n',
+      );
+      const zedStyle = { a: "#000000", b: "#ffffff" };
+      await writeFile(
+        path.join(dir, "themes", "zed", "m3l.json"),
+        JSON.stringify({
+          themes: [
+            { appearance: "light", style: zedStyle },
+            { appearance: "dark", style: zedStyle },
+          ],
+        }),
+      );
       if (ghostty !== undefined) {
         await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
         for (const variant of ["light", "dark"]) {
