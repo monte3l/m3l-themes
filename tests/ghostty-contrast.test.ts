@@ -92,6 +92,25 @@ describe("bin/check-contrast.mjs on the Ghostty themes", () => {
         path.join(dir, "ghostty", "theme.js"),
         `export const GHOSTTY_TEXT_PAIRS = ${pairs};\n`,
       );
+      await mkdir(path.join(dir, "themes", "windows-terminal"), {
+        recursive: true,
+      });
+      await mkdir(path.join(dir, "windows-terminal"), { recursive: true });
+      await writeFile(
+        path.join(dir, "themes", "windows-terminal", "m3l.json"),
+        JSON.stringify({
+          schemes: ["M3L Light", "M3L Dark"].map((name) => ({
+            name,
+            foreground: "#000000",
+            background: "#ffffff",
+          })),
+        }),
+      );
+      await writeFile(
+        path.join(dir, "windows-terminal", "scheme.js"),
+        'export const WINDOWS_TERMINAL_TEXT_PAIRS = [{ fg: "foreground", bg: ["background"] }];\n' +
+          'export const windowsTerminalSchemeName = (v) => v === "light" ? "M3L Light" : "M3L Dark";\n',
+      );
       if (ghostty !== undefined) {
         await mkdir(path.join(dir, "themes", "ghostty"), { recursive: true });
         for (const variant of ["light", "dark"]) {

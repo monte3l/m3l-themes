@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. The VS Code and Ghostty themes are built, but nothing is published yet. The other targets are still to come.
+> Pre-release. The VS Code and Ghostty themes and the Windows Terminal schemes are built, but nothing is published yet. The other targets are still to come.
 
 ## Who is this for
 
@@ -70,11 +70,12 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 ### The contrast gate
 
-`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks two sets:
+`pnpm check:contrast` builds the themes, then fails if a text colour it checks is below 4.5:1 on what it sits on, in either theme. It checks these sets:
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
 - **Ghostty.** Every pair in `GHOSTTY_TEXT_PAIRS` (`src/ghostty/theme.ts`), read from the built Ghostty theme files (see [Ghostty theme](#ghostty-theme)).
+- **Windows Terminal.** Every pair in `WINDOWS_TERMINAL_TEXT_PAIRS` (`src/windows-terminal/scheme.ts`), read from the built schemes (see [Windows Terminal schemes](#windows-terminal-schemes)).
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
 
@@ -123,6 +124,46 @@ cp dist/themes/ghostty/m3l-* ghostty/
 ```
 
 A test fails while the committed files differ from what the generator writes, and `pnpm check:contrast` checks the built files.
+
+## Windows Terminal schemes
+
+Two [Windows Terminal](https://learn.microsoft.com/windows/terminal/customize-settings/color-schemes) colour schemes, **M3L Light** and **M3L Dark**, are in `windows-terminal/m3l.json`. Each sets the 16 ANSI colours, the background and foreground, the cursor and the selection.
+
+### Install
+
+The file is a [JSON fragment extension](https://learn.microsoft.com/windows/terminal/json-fragment-extensions). Copy it to `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\m3l-themes\m3l.json` and restart Windows Terminal, and both schemes appear in its settings. To install by hand instead, copy the two objects in its `schemes` array into the `schemes` array of your `settings.json`.
+
+To follow the app theme, give a profile both schemes:
+
+```json
+"colorScheme": { "light": "M3L Light", "dark": "M3L Dark" }
+```
+
+### Where the colours come from
+
+Every Windows Terminal colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)). Windows Terminal takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
+
+| Scheme property                | VS Code colour                                              |
+| ------------------------------ | ----------------------------------------------------------- |
+| `black` to `white`             | The 8 normal `terminal.ansi*` colours (`purple` is magenta) |
+| `brightBlack` to `brightWhite` | The 8 bright `terminal.ansiBright*` colours                 |
+| `background`                   | `terminal.background`                                       |
+| `foreground`                   | `terminal.foreground`                                       |
+| `cursorColor`                  | `terminalCursor.foreground`                                 |
+| `selectionBackground`          | `terminal.selectionBackground`, composited                  |
+
+The mapping is `WINDOWS_TERMINAL_COLORS` in `src/windows-terminal/scheme.ts`, and the Terrazzo plugin is `src/windows-terminal/plugin.ts`. A scheme has no selection foreground, so selected text keeps the foreground colour, and the gate checks it on the selection background.
+
+### Update the committed file
+
+`windows-terminal/m3l.json` is generated and committed, so it can be installed without a build. Never edit it by hand. After a change to the generator or a re-sync of `design/`:
+
+```sh
+pnpm build                                                   # writes dist/themes/windows-terminal/m3l.json
+cp dist/themes/windows-terminal/m3l.json windows-terminal/
+```
+
+A test fails while the committed file differs from what the generator writes, and `pnpm check:contrast` checks the built file.
 
 ## Working on this repo
 

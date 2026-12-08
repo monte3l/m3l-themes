@@ -16,9 +16,16 @@ const { vscodeThemePlugin } = await import(
 const { ghosttyThemePlugin } = await import(
   new URL("./dist/ghostty/plugin.js", import.meta.url).href
 );
+const { windowsTerminalThemePlugin } = await import(
+  new URL("./dist/windows-terminal/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
   outDir: "./dist/themes/",
-  plugins: [vscodeThemePlugin(), ghosttyThemePlugin()],
+  plugins: [
+    vscodeThemePlugin(),
+    ghosttyThemePlugin(),
+    windowsTerminalThemePlugin(),
+  ],
 });

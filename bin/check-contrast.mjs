@@ -9,18 +9,21 @@
  *   check reads whatever build is there: a stale build gives a stale result.
  * - the Ghostty text pairs (`GHOSTTY_TEXT_PAIRS`, tracker: M3L-207), on the
  *   built Ghostty themes in `dist/` (`lib/ghostty-contrast.mjs`).
+ * - the Windows Terminal text pairs (`WINDOWS_TERMINAL_TEXT_PAIRS`, tracker:
+ *   M3L-209), on the built schemes in `dist/themes/windows-terminal/m3l.json`.
  *
  * Usage: `node bin/check-contrast.mjs [--dist <dir>] [dtcg-dir]`. The
  * directory defaults to the vendored `design/source/dtcg`; a test passes
- * another one. With a directory the workbench and Ghostty checks are skipped,
- * because the built themes come from the vendored tokens, not from that directory.
- * `--dist` names where the built themes, `vscode/workbench-colors.js` and
- * `ghostty/theme.js` are
- * read from, and defaults to `dist/` at the repository root.
+ * another one. With a directory the workbench, Ghostty and Windows Terminal
+ * checks are skipped, because the built themes come from the vendored tokens,
+ * not from that directory. `--dist` names where the built themes,
+ * `vscode/workbench-colors.js`, `ghostty/theme.js` and
+ * `windows-terminal/scheme.js` are read from, and defaults to `dist/` at the
+ * repository root.
  *
  * Exit codes: 0 every pair passes, 1 at least one pair is below the floor,
  * 2 the tokens or the built themes could not be read, a colour is missing,
- * or there were no workbench or Ghostty pairs to check.
+ * or there were no workbench, Ghostty or Windows Terminal pairs to check.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -103,6 +106,32 @@ async function loadBuiltGhostty() {
   return { themes, pairs: GHOSTTY_TEXT_PAIRS };
 }
 
+/** The built Windows Terminal schemes and their text pairs, from `distDir`. */
+async function loadBuiltWindowsTerminal() {
+  const file = path.join(distDir, "themes", "windows-terminal", "m3l.json");
+  const { schemes } = JSON.parse(await readFile(file, "utf8"));
+  if (!Array.isArray(schemes)) throw new Error(`${file} has no schemes array`);
+  const module = path.join(distDir, "windows-terminal", "scheme.js");
+  const { WINDOWS_TERMINAL_TEXT_PAIRS, windowsTerminalSchemeName } =
+    await import(pathToFileURL(module).href);
+  if (!Array.isArray(WINDOWS_TERMINAL_TEXT_PAIRS)) {
+    throw new Error(`${module} does not export WINDOWS_TERMINAL_TEXT_PAIRS`);
+  }
+  if (typeof windowsTerminalSchemeName !== "function") {
+    throw new Error(`${module} does not export windowsTerminalSchemeName`);
+  }
+  const schemeOf = (variant) => {
+    const name = windowsTerminalSchemeName(variant);
+    const found = schemes.filter((scheme) => scheme?.name === name);
+    if (found.length !== 1) {
+      throw new Error(`${file} has ${found.length} schemes named ${name}`);
+    }
+    return found[0];
+  };
+  const themes = { light: schemeOf("light"), dark: schemeOf("dark") };
+  return { themes, pairs: WINDOWS_TERMINAL_TEXT_PAIRS };
+}
+
 let syntax;
 try {
   syntax = checkSyntaxContrast(await loadThemes(dtcgDir));
@@ -162,6 +191,30 @@ if (dtcgArg === undefined) {
   }
 }
 
+let windowsTerminal = [];
+if (dtcgArg === undefined) {
+  let built;
+  try {
+    built = await loadBuiltWindowsTerminal();
+  } catch (error) {
+    cannotCheck(
+      error,
+      `; run pnpm build first (read from ${distDir}; a stale build gives a stale result)`,
+    );
+  }
+  try {
+    windowsTerminal = checkWorkbenchContrast(built.themes, built.pairs);
+  } catch (error) {
+    cannotCheck(error);
+  }
+  if (windowsTerminal.length === 0) {
+    cannotCheck(
+      `no Windows Terminal text pairs to check in ${distDir}`,
+      "; WINDOWS_TERMINAL_TEXT_PAIRS is empty or names no theme",
+    );
+  }
+}
+
 const syntaxLine = (r) =>
   `${r.theme.padEnd(5)} ${r.role.padEnd(11)} on ${r.surface}: ${r.fg} on ${r.bg} = ${r.ratio.toFixed(2)}:1`;
 const workbenchLine = (r) =>
@@ -171,6 +224,11 @@ const sets = [
   { label: "syntax", results: syntax, line: syntaxLine },
   { label: "workbench", results: workbench, line: workbenchLine },
   { label: "ghostty", results: ghostty, line: workbenchLine },
+  {
+    label: "windows-terminal",
+    results: windowsTerminal,
+    line: workbenchLine,
+  },
 ].filter((set) => set.results.length > 0);
 
 let failed = false;
