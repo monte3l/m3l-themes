@@ -296,7 +296,7 @@
   "osps_qa_05_01_status": "Met",
   "osps_qa_05_01_justification": "The repository holds no generated executable artifacts: dist/ and coverage/ are ignored.",
   "osps_qa_05_02_status": "Met",
-  "osps_qa_05_02_justification": "The only binary files are in the vendored m3l-design copy: two WOFF2 fonts (SIL OFL-1.1) and brand images. None is executable, and design/SHA256SUMS pins their hashes.",
+  "osps_qa_05_02_justification": "The only binary files are two PNG theme previews in docs/images/ and, in the vendored m3l-design copy, two WOFF2 fonts (SIL OFL-1.1) and brand images whose hashes design/SHA256SUMS pins. None is executable.",
   "osps_vm_02_01_status": "Met",
   "osps_vm_02_01_justification": "https://github.com/monte3l/m3l-themes/blob/main/SECURITY.md#reporting-a-vulnerability gives the private advisory form and the 7-day acknowledgment target.",
   "osps_ac_04_01_status": "Met",
