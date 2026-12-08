@@ -28,6 +28,9 @@ const { windowsTerminalThemePlugin } = await import(
 const { jetbrainsSchemePlugin } = await import(
   new URL("./dist/jetbrains/plugin.js", import.meta.url).href
 );
+const { vscodeIconThemesPlugin } = await import(
+  new URL("./dist/vscode-icons/plugin.js", import.meta.url).href
+);
 
 export default defineConfig({
   tokens: ["./design/source/dtcg/m3l.resolver.json"],
@@ -39,5 +42,8 @@ export default defineConfig({
     zedThemePlugin(),
     windowsTerminalThemePlugin(),
     jetbrainsSchemePlugin(),
+    vscodeIconThemesPlugin({
+      manifest: new URL("./design/source/icons/icons.json", import.meta.url),
+    }),
   ],
 });
