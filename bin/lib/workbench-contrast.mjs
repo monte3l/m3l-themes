@@ -77,13 +77,14 @@ function backgroundHex(colors, keys, theme, fg) {
 
 /**
  * Checks every text pair in each of its themes (light, then dark). `themes`
- * maps each theme to its workbench `colors` (key to hex). Returns one result
+ * maps each theme to its workbench `colors` (key to hex). A pair passes at
+ * `floor`, the 4.5:1 text floor unless given. Returns one result
  * per pair and theme, passing or not. Throws when a pair names a key a theme
  * lacks, its background stack is empty or its bottom layer is translucent,
  * because the pair
  * cannot be checked at all.
  */
-export function checkWorkbenchContrast(themes, pairs) {
+export function checkWorkbenchContrast(themes, pairs, floor = TEXT_FLOOR) {
   const results = [];
   for (const pair of pairs) {
     for (const theme of THEMES) {
@@ -106,7 +107,7 @@ export function checkWorkbenchContrast(themes, pairs) {
         fgHex,
         bgHex,
         ratio,
-        pass: ratio >= TEXT_FLOOR,
+        pass: ratio >= floor,
       });
     }
   }

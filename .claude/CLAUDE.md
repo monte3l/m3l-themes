@@ -29,7 +29,7 @@ Run any task with `pnpm <script>`.
 | `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                      |
 | `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                         |
 | `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                         |
-| `pnpm check:contrast`          | Builds, then checks syntax and workbench text colours reach 4.5:1 in both themes                 |
+| `pnpm check:contrast`          | Builds, then checks text colours reach 4.5:1 and file icon colours 3:1, in both themes           |
 | `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order |
 | `pnpm prepare`                 | Installs the lefthook git hooks                                                                  |
 

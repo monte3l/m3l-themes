@@ -43,6 +43,17 @@ The extension adds two colour themes, **M3L Light** and **M3L Dark**. Each sets 
 
 These previews show the editor colours only. They were rendered with shiki from the built theme files, not taken in VS Code, so the workbench around the editor is not shown.
 
+### Icon themes
+
+The extension also adds a file icon theme and a product icon theme, drawn from the m3l-design glyph font ([decision 0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md)).
+
+| Theme              | Pick it with                        | Label       | What it covers                                                                                                                                                              |
+| ------------------ | ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| File icon theme    | **Preferences: File Icon Theme**    | M3L Icons   | Files, folders, the workspace root folder and nine file kinds: code, markup, data, docs, image, config, lock, test and archive                                              |
+| Product icon theme | **Preferences: Product Icon Theme** | M3L Product | 20 workbench icons, such as the activity bar views, the view actions and the chevrons, and the info, pass, warning and error status icons. Every other icon stays a codicon |
+
+File icons use the secondary text colour, and the root folder the accent text colour, with separate light and dark colours. A file icon theme does not read the colour theme, so these colours apply with any colour theme. Product icons take their colour from the colour theme, like the codicons. Which files get which kind is the `FILE_KINDS` table in `src/vscode-icons/file-kinds.ts`. A file nothing matches shows the plain file icon.
+
 ### Install
 
 Install **M3L Themes** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=monte3l.m3l-themes), or from [Open VSX](https://open-vsx.org/extension/monte3l/m3l-themes) in VSCodium and the other editors that use it:
@@ -66,24 +77,25 @@ To remove it, uninstall **M3L Themes** from the Extensions view.
 ### Build it yourself
 
 ```sh
-pnpm build          # writes dist/themes/vscode/m3l-light.json and m3l-dark.json
+pnpm build          # writes dist/themes/vscode/ and dist/themes/vscode-icons/
 pnpm package:vsix   # stages the extension and writes out/m3l-themes.vsix
 ```
 
 `pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because `release.yml` publishes to both registries as a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
 
-Never edit a generated theme file. A change belongs in the generator under `src/vscode/`, and a hand edit is lost on the next build.
+Never edit a generated theme file. A change belongs in the generator under `src/vscode/` or `src/vscode-icons/`, and a hand edit is lost on the next build.
 
 ### Where the colours come from
 
 Every colour is an m3l-design token from the vendored copy in `design/`. No colour is picked inside this repository, apart from the alphas that VS Code needs for translucent highlights.
 
-| Part of the theme                                             | Source in the code                                         | Decision                                                                        |
-| ------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| The generator: one Terrazzo plugin reads `m3l.resolver.json`  | `src/vscode/plugin.ts`, `terrazzo.config.mjs`              | [0002](docs/decisions/0002-generator-terrazzo.md)                               |
-| Syntax colours: TextMate scopes and semantic tokens           | `src/vscode/syntax.ts`                                     | [0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)               |
-| Workbench colours: all 971 documented keys, with their alphas | `src/vscode/workbench-colors.ts`, `vscode/color-keys.json` | [0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md) (proposed) |
-| Terminal colours: the 16 `terminal.ansi*` keys                | `src/vscode/workbench-colors.ts`                           | [0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)                |
+| Part of the theme                                              | Source in the code                                         | Decision                                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| The generator: one Terrazzo plugin reads `m3l.resolver.json`   | `src/vscode/plugin.ts`, `terrazzo.config.mjs`              | [0002](docs/decisions/0002-generator-terrazzo.md)                               |
+| Syntax colours: TextMate scopes and semantic tokens            | `src/vscode/syntax.ts`                                     | [0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)               |
+| Workbench colours: all 971 documented keys, with their alphas  | `src/vscode/workbench-colors.ts`, `vscode/color-keys.json` | [0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md) (proposed) |
+| Terminal colours: the 16 `terminal.ansi*` keys                 | `src/vscode/workbench-colors.ts`                           | [0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)                |
+| File icon colours: `color.text.secondary`, `color.accent.text` | `src/vscode-icons/themes.ts`                               | [0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md)                  |
 
 A colour changes in m3l-design first. Re-sync `design/` to the new release, rebuild, and the theme follows.
 
@@ -99,6 +111,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 - **Zed.** Every pair in `ZED_TEXT_PAIRS` (`src/zed/theme.ts`), read from the built Zed theme family (see [Zed theme](#zed-theme)).
 - **Windows Terminal.** Every pair in `WINDOWS_TERMINAL_TEXT_PAIRS` (`src/windows-terminal/scheme.ts`), read from the built schemes (see [Windows Terminal schemes](#windows-terminal-schemes)).
 - **JetBrains.** Every pair in `JETBRAINS_TEXT_PAIRS` (`src/jetbrains/scheme.ts`), read from the built colour schemes (see [JetBrains colour schemes](#jetbrains-colour-schemes)).
+- **File icons.** Every glyph colour of the built file icon theme on each background in `FILE_ICON_BACKGROUNDS` (`src/vscode-icons/themes.ts`): the side bar, its hover and selection rows, the editor tabs and the Quick Open list. Icons are UI graphics, so the floor is 3:1, not 4.5:1. `bin/check-icon-contrast.mjs` runs this set after the text sets, and reports it as `file-icons`.
 
 When you add or remap a workbench key that VS Code draws text with, add a `TEXT_PAIRS` entry for every background it can sit on:
 

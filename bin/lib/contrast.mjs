@@ -24,6 +24,12 @@ import {
 /** The WCAG 2.2 AA floor for text, the floor `contrast.md` checks text at. */
 export const TEXT_FLOOR = 4.5;
 
+/**
+ * The WCAG 2.2 AA floor for icons and other UI graphics, the floor
+ * `contrast.md` checks icons at (tracker: M3L-58).
+ */
+export const ICON_FLOOR = 3;
+
 /** The themes every target ships, as named by the `theme` modifier. */
 const THEMES = /** @type {const} */ (["light", "dark"]);
 

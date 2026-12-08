@@ -26,8 +26,9 @@ export interface WorkbenchContrastResult {
 
 /** Composites `fg` (`#rrggbb[aa]`) over the opaque `bg` and returns the opaque `#rrggbb` a reader sees. */
 export declare function compositeOver(fg: string, bg: string): string;
-/** Checks every text pair in each of its themes and returns one result per pair and theme; throws when a pair cannot be checked. */
+/** Checks every text pair in each of its themes at `floor` (default 4.5) and returns one result per pair and theme; throws when a pair cannot be checked. */
 export declare function checkWorkbenchContrast(
   themes: Readonly<Record<Theme, Readonly<Record<string, string>>>>,
   pairs: readonly WorkbenchTextPair[],
+  floor?: number,
 ): WorkbenchContrastResult[];

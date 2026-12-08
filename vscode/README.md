@@ -1,6 +1,6 @@
 # M3L Themes
 
-A light and a dark colour theme for VS Code, generated from the [m3l-design](https://design.monte3l.com) tokens.
+A light and a dark colour theme, a file icon theme and a product icon theme for VS Code, generated from the [m3l-design](https://design.monte3l.com) tokens and glyph set.
 
 Both themes set every workbench colour key that VS Code documents, the syntax colours and the semantic token colours. CI checks their text colours at 4.5:1 contrast or better.
 
@@ -16,6 +16,8 @@ Then pick a theme:
 
 1. Open the Command Palette and run **Preferences: Color Theme**.
 2. Pick **M3L Light** or **M3L Dark**.
+
+For the icons, run **Preferences: File Icon Theme** and pick **M3L Icons**, or **Preferences: Product Icon Theme** and pick **M3L Product**. The file icons keep their own colours with any colour theme. The product icon theme replaces 24 workbench and status icons, and the rest stay the built-in icons.
 
 To install a `.vsix` file by hand, run **Extensions: Install from VSIX...** and pick the file.
 

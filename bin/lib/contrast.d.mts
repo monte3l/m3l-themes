@@ -54,6 +54,8 @@ export interface ContrastResult {
 }
 
 export declare const TEXT_FLOOR: number;
+/** The WCAG 2.2 AA floor for icons and other UI graphics, 3. */
+export declare const ICON_FLOOR: number;
 export declare const SYNTAX_ROLES: Readonly<
   Record<SyntaxRole, string | Readonly<Record<Theme, string>>>
 >;

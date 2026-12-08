@@ -3,7 +3,7 @@
  * Packages the VS Code extension as a `.vsix` file, without publishing it
  * (tracker: M3L-215). Publishing is a separate release step (decision 0003).
  *
- * `pnpm build` must run first: it writes the two theme files that this
+ * `pnpm build` must run first: it writes the theme files that this
  * script copies. The script stages the extension in `out/vscode/`:
  *
  * - `package.json` from `vscode/extension.json`, with the version of the
@@ -14,7 +14,11 @@
  * - the icon from the vendored brand assets in `design/`, under the name the
  *   manifest's `icon` field gives, and the brand licence notice next to it
  *   (tracker: M3L-224);
- * - `themes/` from `dist/themes/vscode/`, the files the Terrazzo plugin wrote.
+ * - `themes/` from `dist/themes/vscode/`, the files the Terrazzo plugin wrote;
+ * - `icons/` from `dist/themes/vscode-icons/`: the file icon theme and the
+ *   product icon theme the manifest's `iconThemes` and `productIconThemes`
+ *   name, and every font file those themes load (decision 0006, tracker:
+ *   M3L-58).
  *
  * Then it runs `vsce package` there and writes `out/m3l-themes.vsix`. The
  * staging folder is rebuilt on every run, so a stale theme file never ships.
@@ -45,6 +49,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stage = path.join(root, "out", "vscode");
 const vsixPath = path.join(root, "out", "m3l-themes.vsix");
 const themesDir = path.join(root, "dist", "themes", "vscode");
+const iconsDir = path.join(root, "dist", "themes", "vscode-icons");
 
 /** Prints one error line and exits non-zero. */
 function fail(message) {
@@ -108,6 +113,44 @@ for (const theme of themes) {
     fail(`${path.relative(root, source)} is missing: run \`pnpm build\` first`);
   }
   copyFileSync(source, path.join(stage, "themes", name));
+}
+
+// Each icon theme is staged as icons/<name>, and its fonts next to it, so a
+// font path must be a bare ./<file> name.
+const iconThemes = [
+  ...(manifest.contributes?.iconThemes ?? []),
+  ...(manifest.contributes?.productIconThemes ?? []),
+];
+if (iconThemes.length === 0) {
+  fail("vscode/extension.json declares no iconThemes or productIconThemes");
+}
+mkdirSync(path.join(stage, "icons"));
+const iconFiles = new Set();
+for (const theme of iconThemes) {
+  const name = path.posix.basename(theme.path);
+  if (path.posix.normalize(theme.path) !== `icons/${name}`) {
+    fail(`icon theme path ${theme.path} must be ./icons/<file>.json`);
+  }
+  const source = path.join(iconsDir, name);
+  if (!existsSync(source)) {
+    fail(`${path.relative(root, source)} is missing: run \`pnpm build\` first`);
+  }
+  iconFiles.add(name);
+  const { fonts } = JSON.parse(readFileSync(source, "utf8"));
+  for (const src of (fonts ?? []).flatMap((font) => font.src ?? [])) {
+    const font = path.posix.basename(src.path);
+    if (path.posix.normalize(src.path) !== font) {
+      fail(`${name}: font path ${src.path} must be ./<file>`);
+    }
+    iconFiles.add(font);
+  }
+}
+for (const name of iconFiles) {
+  const source = path.join(iconsDir, name);
+  if (!existsSync(source)) {
+    fail(`${path.relative(root, source)} is missing: run \`pnpm build\` first`);
+  }
+  copyFileSync(source, path.join(stage, "icons", name));
 }
 
 writeFileSync(
