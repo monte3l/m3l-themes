@@ -2,10 +2,17 @@
 
 A light and a dark colour theme for VS Code, generated from the [m3l-design](https://design.monte3l.com) tokens.
 
-> [!NOTE]
-> Pre-release. Both themes set every workbench colour key that VS Code documents, the syntax colours and the semantic token colours. CI checks their text colours at 4.5:1 contrast or better.
+Both themes set every workbench colour key that VS Code documents, the syntax colours and the semantic token colours. CI checks their text colours at 4.5:1 contrast or better.
 
 ## Install
+
+Install **M3L Themes** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=monte3l.m3l-themes) or [Open VSX](https://open-vsx.org/extension/monte3l/m3l-themes), or from a terminal:
+
+```sh
+code --install-extension monte3l.m3l-themes
+```
+
+Then pick a theme:
 
 1. Open the Command Palette and run **Preferences: Color Theme**.
 2. Pick **M3L Light** or **M3L Dark**.

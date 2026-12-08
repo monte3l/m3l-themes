@@ -8,8 +8,17 @@
 
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
-> [!NOTE]
-> Pre-release. Every target is built: the VS Code theme, the shiki package, the Ghostty, Zed and Windows Terminal themes, the iTerm2 presets and the JetBrains colour schemes. Nothing is published yet.
+## Install
+
+| Target                              | How                                                                                                                                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VS Code                             | `code --install-extension monte3l.m3l-themes`, or search for **M3L Themes** in the Extensions view. From the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=monte3l.m3l-themes). |
+| VSCodium and other Open VSX editors | Search for **M3L Themes** in the Extensions view. From [Open VSX](https://open-vsx.org/extension/monte3l/m3l-themes).                                                                                       |
+| Ghostty, iTerm2, Windows Terminal   | `npx @monte3l/themes install <terminal>` (see [Install a terminal theme with one command](#install-a-terminal-theme-with-one-command)).                                                                     |
+| Zed, JetBrains IDEs                 | Copy the file from this repository (see [Zed theme](#zed-theme) and [JetBrains colour schemes](#jetbrains-colour-schemes)).                                                                                 |
+| Shiki code blocks                   | `pnpm add -D @monte3l/themes shiki` from [npm](https://www.npmjs.com/package/@monte3l/themes) (see [Shiki theme](#shiki-theme)).                                                                            |
+
+Every release also attaches the attested `.vsix` file to its [GitHub release](https://github.com/monte3l/m3l-themes/releases).
 
 ## Who is this for
 
@@ -34,9 +43,19 @@ The extension adds two colour themes, **M3L Light** and **M3L Dark**. Each sets 
 
 These previews show the editor colours only. They were rendered with shiki from the built theme files, not taken in VS Code, so the workbench around the editor is not shown.
 
-### Install the build from CI
+### Install
 
-The theme is not on the Marketplace or Open VSX yet. Every run of the [verify workflow](https://github.com/monte3l/m3l-themes/actions/workflows/verify.yml) packages it as a `.vsix` file and keeps it for 14 days, so you can install it by hand.
+Install **M3L Themes** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=monte3l.m3l-themes), or from [Open VSX](https://open-vsx.org/extension/monte3l/m3l-themes) in VSCodium and the other editors that use it:
+
+```sh
+code --install-extension monte3l.m3l-themes
+```
+
+Then run **Preferences: Color Theme** and pick **M3L Light** or **M3L Dark**.
+
+### Install a build from CI
+
+To try a change on `main` before it is released, every run of the [verify workflow](https://github.com/monte3l/m3l-themes/actions/workflows/verify.yml) packages the theme as a `.vsix` file and keeps it for 14 days, so you can install it by hand.
 
 1. Open a recent run on `main` and download the **m3l-themes-vsix** artifact. It is a zip file with `m3l-themes.vsix` inside. With the GitHub CLI, `gh run download <run-id> --repo monte3l/m3l-themes --name m3l-themes-vsix` downloads and unzips it in one step.
 2. In VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick `m3l-themes.vsix`. From a terminal, `code --install-extension m3l-themes.vsix` does the same.
@@ -51,7 +70,7 @@ pnpm build          # writes dist/themes/vscode/m3l-light.json and m3l-dark.json
 pnpm package:vsix   # stages the extension and writes out/m3l-themes.vsix
 ```
 
-`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because publishing is a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
+`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because `release.yml` publishes to both registries as a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
 
 Never edit a generated theme file. A change belongs in the generator under `src/vscode/`, and a hand edit is lost on the next build.
 
@@ -116,8 +135,7 @@ const html = highlighter.codeToHtml("const answer = 42;", {
 
 `tests/shiki-theme.test.ts` renders a sample with shiki in each theme and checks the colours against the table in [decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md).
 
-> [!NOTE]
-> The package is not on npm yet. `release.yml` publishes it through npm trusted publishing once the first release pull request merges (tracker: M3L-50).
+`release.yml` publishes the package to npm through npm trusted publishing, with provenance.
 
 ## Install a terminal theme with one command
 
@@ -147,7 +165,7 @@ Every changed file is printed with its path. Before it changes a file that alrea
 > [!NOTE]
 > Two steps stay manual. In iTerm2, open **Settings > Profiles**, select the M3L profile, then **Other Actions > Set as Default**. In Windows Terminal, a profile that sets its own `colorScheme` keeps it; the command lists those profiles. Windows Terminal also drops comments when the command rewrites `settings.json`, so they are only in the backup. In Ghostty, a `theme` line in a file loaded with `config-file` comes later and wins over the line the command writes.
 
-From a clone, before the package is published, build first and run the same command with `node dist/install/bin.js install <terminal>`.
+From a clone, build first and run the same command with `node dist/install/bin.js install <terminal>`.
 
 ## Ghostty theme
 

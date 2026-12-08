@@ -4,6 +4,7 @@
   "packages": {
     ".": {
       "release-type": "node",
+      "release-as": "1.0.0",
       "component": "m3l-themes",
       "include-component-in-tag": false,
       "draft": true,
