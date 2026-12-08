@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/monte3l/m3l-themes/compare/v1.0.0...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* **vscode:** add file and product icon themes from the glyph font ([#79](https://github.com/monte3l/m3l-themes/issues/79)) ([c7388b5](https://github.com/monte3l/m3l-themes/commit/c7388b5a780422cbbab6c5071c0d197c648baa85))
+
 ## [1.0.0](https://github.com/monte3l/m3l-themes/compare/v0.1.0...v1.0.0) (2026-12-08)
 
 
