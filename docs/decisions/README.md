@@ -11,5 +11,5 @@ says so, and the old one is marked superseded with a link forward.
 
 | Record | Status | Decision |
 | ------ | ------ | -------- |
-| Replace this row with the first record, or delete it | accepted | One line |
+| [0001](0001-syntax-colours-from-existing-roles.md) | accepted | Syntax colours map onto existing m3l-design roles until it ships a syntax role group |
 | [0004](0004-ansi-palette-from-existing-scales.md) | accepted | The terminal ANSI palette maps onto existing m3l-design scales, with cyan computed from blue and green |

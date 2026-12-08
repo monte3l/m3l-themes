@@ -28,8 +28,9 @@ docs.config.mjs
 SECURITY.md
 docs/decisions/README.md
 knowledge/
-# The vendored m3l-design copy. Replaced whole by sync-design.sh from the
-# m3l-design checkout and never edited, so it is never reformatted either.
+# The vendored m3l-design copy. Replaced whole by bin/sync-design.sh, run
+# from an m3l-design checkout, and never edited, so it is never reformatted
+# either.
 design/
 # Shipped by the harness-extras pack, not the baseline. Prettier ignores a path
 # that does not exist, so this costs nothing when the pack is not installed.

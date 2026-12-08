@@ -27,8 +27,9 @@ export default defineConfig(
       // -- without this, `pnpm lint` from the main checkout also walks (and
       // can fail on) that copy's own in-progress state.
       ".claude/worktrees/**",
-      // The vendored m3l-design copy: replaced whole by sync-design.sh from
-      // the m3l-design checkout and never edited, so it is never linted.
+      // The vendored m3l-design copy: replaced whole by bin/sync-design.sh,
+      // run from an m3l-design checkout, and never edited, so it is never
+      // linted.
       "design/**",
     ],
   },
@@ -120,7 +121,9 @@ export default defineConfig(
     },
   },
   {
-    files: ["**/*.mjs", "**/*.js"],
+    // A hand-written .d.mts types a bin/lib module for the tests. No
+    // tsconfig project includes it, so the type-aware rules cannot run on it.
+    files: ["**/*.mjs", "**/*.js", "**/*.d.mts"],
     ...configs.disableTypeChecked,
   },
   {

@@ -3,7 +3,7 @@
 m3l-themes generates editor, terminal and code-block themes from the m3l-design tokens.
 
 - Theme files are generated. Change the generator, never a generated file.
-- `design/` is a vendored copy of m3l-design. Replace it with `sync-design.sh` from the m3l-design checkout, never edit it.
+- `design/` is a vendored copy of m3l-design, never edited by hand. Re-sync it with `bin/sync-design.sh <tag> <path-to-m3l-themes>`, run from an m3l-design checkout: the script lives in m3l-design, not in this repository.
 
 Read @../docs/design.md before changing behaviour. Decisions are in `docs/decisions/`.
 
@@ -29,6 +29,7 @@ Run any task with `pnpm <script>`.
 | `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                      |
 | `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                         |
 | `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                         |
+| `pnpm check:contrast`          | Every syntax colour reaches 4.5:1 on every surface in both themes (`bin/lib/contrast.mjs`)       |
 | `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order |
 | `pnpm prepare`                 | Installs the lefthook git hooks                                                                  |
 
