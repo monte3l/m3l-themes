@@ -17,6 +17,7 @@ import {
   itermPresetFileName,
   renderItermColors,
 } from "../src/iterm2/preset.js";
+import { renderIcls } from "../src/jetbrains/scheme.js";
 import { THEME_VARIANTS, type ThemeVariant } from "../src/vscode/theme.js";
 
 // Reads the vendored m3l-design copy (design/) and the committed presets in
@@ -399,6 +400,27 @@ describe("bin/check-contrast.mjs on the iTerm2 presets", () => {
         'export const WINDOWS_TERMINAL_TEXT_PAIRS = [{ fg: "foreground", bg: ["background"] }];\n' +
           'export const windowsTerminalSchemeName = (v) => v === "light" ? "M3L Light" : "M3L Dark";\n',
       );
+      // A passing JetBrains scheme, so the JetBrains check that runs after
+      // this one does not stop the script.
+      await mkdir(path.join(dir, "jetbrains"), { recursive: true });
+      await mkdir(path.join(dir, "themes", "jetbrains"), { recursive: true });
+      await writeFile(
+        path.join(dir, "jetbrains", "scheme.js"),
+        'export const JETBRAINS_TEXT_PAIRS = [{ fg: "TEXT.FOREGROUND", bg: "TEXT.BACKGROUND" }];\n',
+      );
+      for (const variant of ["light", "dark"]) {
+        await writeFile(
+          path.join(dir, "themes", "jetbrains", `m3l-${variant}.icls`),
+          renderIcls({
+            name: "x",
+            parent: "Default",
+            colors: {},
+            attributes: {
+              TEXT: { foreground: "#000000", background: "#ffffff" },
+            },
+          }),
+        );
+      }
       body(dir);
     } finally {
       await rm(dir, { recursive: true, force: true });
