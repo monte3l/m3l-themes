@@ -5,6 +5,11 @@
   "publisher": "monte3l",
   "preview": true,
   "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#120e10",
+    "theme": "dark"
+  },
   "homepage": "https://themes.monte3l.com",
   "repository": {
     "type": "git",
@@ -18,7 +23,7 @@
   },
   "categories": ["Themes"],
   "keywords": ["theme", "light", "dark", "monte3l", "m3l-design"],
-  "files": ["themes", "README.md", "LICENSE"],
+  "files": ["themes", "README.md", "LICENSE", "icon.png", "BRAND-LICENSE.md"],
   "contributes": {
     "themes": [
       {

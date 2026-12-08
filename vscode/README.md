@@ -15,3 +15,7 @@ To install a `.vsix` file by hand, run **Extensions: Install from VSIX...** and 
 ## Source
 
 The themes are built from [monte3l/m3l-themes](https://github.com/monte3l/m3l-themes). Never edit the theme files in the extension: they are generated, and a change belongs in the generator.
+
+## Icon
+
+The icon is the MONTE3L logo. It is not under the MIT licence that covers the themes: `BRAND-LICENSE.md` in the extension gives its terms.

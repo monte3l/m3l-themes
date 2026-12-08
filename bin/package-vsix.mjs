@@ -11,6 +11,9 @@
  * - `README.md` from `vscode/README.md` (the root README has badges that
  *   the Marketplace does not accept);
  * - `LICENSE` from the repository root;
+ * - the icon from the vendored brand assets in `design/`, under the name the
+ *   manifest's `icon` field gives, and the brand licence notice next to it
+ *   (tracker: M3L-224);
  * - `themes/` from `dist/themes/vscode/`, the files the Terrazzo plugin wrote.
  *
  * Then it runs `vsce package` there and writes `out/m3l-themes.vsix`. The
@@ -30,6 +33,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import {
+  BRAND_LICENSE_NAME,
+  BRAND_LICENSE_SOURCE,
+  ICON_SOURCE,
+  MIN_ICON_SIZE,
+  pngSize,
+} from "./lib/vsix-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stage = path.join(root, "out", "vscode");
@@ -58,6 +68,31 @@ if (!Array.isArray(themes) || themes.length === 0) {
   fail("vscode/extension.json declares no contributes.themes");
 }
 
+// vsce refuses an SVG icon, and the extension root is the staging folder,
+// so the icon must be a PNG file name with no folder.
+if (typeof manifest.icon !== "string" || !/^[\w-]+\.png$/.test(manifest.icon)) {
+  fail("vscode/extension.json must name a PNG file as icon, such as icon.png");
+}
+const iconSource = path.join(root, ICON_SOURCE);
+if (!existsSync(iconSource)) {
+  fail(`${ICON_SOURCE} is missing: re-sync design/ from m3l-design`);
+}
+let iconSize;
+try {
+  iconSize = pngSize(readFileSync(iconSource));
+} catch (error) {
+  fail(`${ICON_SOURCE}: ${error instanceof Error ? error.message : error}`);
+}
+if (iconSize.width < MIN_ICON_SIZE || iconSize.height < MIN_ICON_SIZE) {
+  fail(
+    `${ICON_SOURCE} is ${iconSize.width} x ${iconSize.height}, smaller than ${MIN_ICON_SIZE} x ${MIN_ICON_SIZE}`,
+  );
+}
+const brandLicense = path.join(root, BRAND_LICENSE_SOURCE);
+if (!existsSync(brandLicense)) {
+  fail(`${BRAND_LICENSE_SOURCE} is missing: re-sync design/ from m3l-design`);
+}
+
 rmSync(stage, { recursive: true, force: true });
 rmSync(vsixPath, { force: true });
 mkdirSync(path.join(stage, "themes"), { recursive: true });
@@ -84,6 +119,8 @@ copyFileSync(
   path.join(stage, "README.md"),
 );
 copyFileSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE"));
+copyFileSync(iconSource, path.join(stage, manifest.icon));
+copyFileSync(brandLicense, path.join(stage, BRAND_LICENSE_NAME));
 
 const require = createRequire(import.meta.url);
 const vsce = path.join(
