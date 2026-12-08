@@ -12,9 +12,8 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **First stable release, 1.0.0.** One release publishes the npm package `@monte3l/themes` and the VS Code extension to the Marketplace and Open VSX, all through trusted publishing. Open VSX follows once its namespace claim clears. (tracker: M3L-50, M3L-53)
+- **Open VSX.** 1.0.0 is on npm and the VS Code Marketplace. The Open VSX listing follows once the `monte3l` namespace claim clears and the release job is re-run. (tracker: M3L-53)
 - **Icon themes.** A file icon theme and a product icon theme from the m3l-design glyph font, as [decision 0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md) records. m3l-design 1.7.0 ships the glyphs, so this is the next minor release after 1.0.0. (tracker: M3L-58)
-- **shiki on a site.** One `*.monte3l.com` site renders its code blocks with the published package. (tracker: M3L-214)
 
 ## Next 12 months
 
@@ -27,7 +26,6 @@ The numbered items are in the order the project expects to do them. None of them
 ## Known limits
 
 - **No syntax colour roles.** m3l-design 1.6.1 has no syntax role group, so the VS Code theme maps its TextMate scopes and semantic tokens onto existing accent, status and text roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)). Strings and constants borrow the success and warning colours, and a change to those tokens changes the syntax colours too. An upstream syntax role group would replace the mapping. (tracker: M3L-6)
-- **No 16-colour terminal palette.** m3l-design 1.6.1 has no cyan or magenta scale and no ANSI token group, so the terminal ports map the palette onto existing scales ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)). Magenta borrows the wine accent, and cyan is computed from blue and green, so m3l-design does not check it. An upstream ANSI group would replace the mapping. (tracker: M3L-59)
 
 ## Unverified
 
