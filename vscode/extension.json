@@ -3,7 +3,6 @@
   "displayName": "M3L Themes",
   "description": "Light and dark colour themes generated from the m3l-design tokens.",
   "publisher": "monte3l",
-  "preview": true,
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": {
