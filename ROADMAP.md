@@ -12,7 +12,7 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It is generated with Terrazzo ([decision 0001](docs/decisions/0001-generator-terrazzo.md)) and needs a source for syntax colours ([#11](https://github.com/monte3l/m3l-themes/issues/11)). (tracker: M3L-8, M3L-6)
+- **VS Code colour theme** ([#9](https://github.com/monte3l/m3l-themes/issues/9)). Light and dark, with workbench colours, TextMate scopes and semantic tokens, generated from the m3l-design tokens. It is generated with Terrazzo ([decision 0002](docs/decisions/0002-generator-terrazzo.md)) and needs a source for syntax colours ([#11](https://github.com/monte3l/m3l-themes/issues/11)). (tracker: M3L-8, M3L-6)
 
 ## Next 12 months
 

@@ -11,4 +11,4 @@ says so, and the old one is marked superseded with a link forward.
 
 | Record | Status | Decision |
 | ------ | ------ | -------- |
-| [0001](0001-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
+| [0002](0002-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
