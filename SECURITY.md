@@ -64,4 +64,5 @@ Background, not policy: this explains the Scorecard results for anyone who looks
 | Check | Score | Why it stays |
 | --- | --- | --- |
 | Branch-Protection | 8 | The top tier asks for two approvals. The organization has two members, so a PR has one reviewer who is not its author, and requiring two would block every merge unless a standing bypass existed. The `main` ruleset has an empty bypass list on purpose. Every other protection is on: a code-owner approval, approval of the last push, stale-review dismissal, an up-to-date branch, required checks, signed commits, and no force-push or deletion. |
+| CII-Best-Practices | 7 | Scorecard gives 7 for the Silver badge this project holds and 10 only for Gold. Gold asks for at least two significant contributors who are not associated with each other. The organization has two members, so that criterion cannot be met and the score stays at 7. |
 | Maintained | 0 | Scorecard scores any repository under 90 days old as 0. This one was created on 2026-11-30, so it resolves itself at the end of February 2027. |
