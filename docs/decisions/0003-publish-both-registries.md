@@ -1,6 +1,6 @@
 # Publish the VS Code theme to both registries from one release
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-08
 
 ## Context
@@ -40,7 +40,7 @@ unverified. The client side is in the published packages.
 
 ## Decision
 
-Proposed: both registries from one release. The theme is colour data, so the
+Both registries from one release. The theme is colour data, so the
 only real risk is a tampered or mismatched build, and one `.vsix` published to
 both closes that gap. Setting up the second publisher is a one-time step
 once the first exists, so waiting for it costs little. If one registry
