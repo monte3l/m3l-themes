@@ -3,7 +3,7 @@
 A light and a dark colour theme for VS Code, generated from the [m3l-design](https://design.monte3l.com) tokens.
 
 > [!NOTE]
-> Pre-release. The colours are a first skeleton, and more of the editor gets themed in later releases.
+> Pre-release. Both themes set every workbench colour key that VS Code documents, the syntax colours and the semantic token colours. CI checks their text colours at 4.5:1 contrast or better.
 
 ## Install
 
