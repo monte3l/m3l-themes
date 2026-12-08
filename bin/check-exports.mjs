@@ -88,6 +88,12 @@ try {
         // narrower rule on purpose so other CJS-side problems still surface.
         "--ignore-rules",
         "cjs-resolves-to-esm",
+        // node10 resolution ignores `exports`, so it can never find a
+        // subpath such as `./vscode/light.json` (tracker: M3L-215). The
+        // package needs Node 22.13 or later (`engines`), which resolves
+        // with node16 rules, so the node10 column is not a real consumer.
+        "--profile",
+        "node16",
       ],
       { stdio: "inherit" },
     );

@@ -24,6 +24,7 @@ export default {
     { glob: "docs/design.md", reason: "the project brief for maintainers and the groundwork bootstrap, not a page yet" },
     { glob: "docs/research/**", reason: "refresh trackers for the guidance skills, for maintainers and coding agents, not reader-facing" },
     { glob: ".groundwork/**", reason: "what m3l-groundwork recorded when it adopted this repository, for maintainers, not reader-facing" },
+    { glob: "vscode/README.md", reason: "the README shipped inside the VS Code extension, shown on the Marketplace, not a page of the site" },
     { glob: "knowledge/**", reason: "the maintainers' knowledge base: pages go in \"pages\" once the wiki is wired into the docs kit" },
   ],
   // For agents (off by default): a .md copy of every page, llms.txt (llmstxt.org) and a sitemap.

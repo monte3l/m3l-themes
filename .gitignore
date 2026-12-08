@@ -5,6 +5,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# The staged VS Code extension and its .vsix (bin/package-vsix.mjs)
+out/
+
 # Test / coverage artifacts
 coverage/
 .vitest/

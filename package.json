@@ -13,16 +13,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./vscode/light.json": "./dist/themes/vscode/m3l-light.json",
+    "./vscode/dark.json": "./dist/themes/vscode/m3l-dark.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "!dist/.tsbuildinfo"
+    "!dist/.tsbuildinfo",
+    "!dist/vscode"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.build.json",
+    "build": "tsc -b tsconfig.build.json && tz build",
+    "package:vsix": "node bin/package-vsix.mjs",
     "typecheck": "tsc -b --force",
     "lint": "eslint .",
     "format": "prettier --write . --cache --cache-strategy content",
@@ -43,8 +47,11 @@
     "@commitlint/load": "^21.2.2",
     "@commitlint/types": "^21.2.0",
     "@eslint/js": "^10.0.1",
+    "@terrazzo/cli": "2.11.0",
+    "@terrazzo/parser": "2.11.0",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.0.5",
+    "@vscode/vsce": "4.1.1",
     "eslint": "^10.11.0",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import-x": "^4.19.0",

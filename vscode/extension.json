@@ -1,0 +1,36 @@
+{
+  "name": "m3l-themes",
+  "displayName": "M3L Themes",
+  "description": "Light and dark colour themes generated from the m3l-design tokens.",
+  "publisher": "monte3l",
+  "preview": true,
+  "license": "MIT",
+  "homepage": "https://themes.monte3l.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/monte3l/m3l-themes"
+  },
+  "bugs": {
+    "url": "https://github.com/monte3l/m3l-themes/issues"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": ["Themes"],
+  "keywords": ["theme", "light", "dark", "monte3l", "m3l-design"],
+  "files": ["themes", "README.md", "LICENSE"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "M3L Light",
+        "uiTheme": "vs",
+        "path": "./themes/m3l-light.json"
+      },
+      {
+        "label": "M3L Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/m3l-dark.json"
+      }
+    ]
+  }
+}

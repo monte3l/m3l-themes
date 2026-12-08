@@ -97,6 +97,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node bin/verify.mjs --group build
+      # The build group packages the VS Code extension (bin/package-vsix.mjs).
+      # Keep the .vsix so a reviewer can install it from the run. Nothing is
+      # published here: publishing is a release step (decision 0003).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m3l-themes-vsix
+          path: out/m3l-themes.vsix
+          if-no-files-found: error
+          retention-days: 14
 
   test:
     name: Test (coverage)
