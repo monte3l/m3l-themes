@@ -40,9 +40,16 @@ jobs:
           ref: main
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .node-version
+      # The highlighter (bin/docs-highlight.mjs) needs shiki and the theme
+      # files that `pnpm build` writes (tracker: M3L-214). This job's output is
+      # published, so it uses no dependency cache another workflow could have
+      # written and runs no install scripts; the build needs neither.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build
 
       - run: node design/source/docs-kit/build.mjs --out _site
 
