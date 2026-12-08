@@ -6,7 +6,7 @@ reads. Keep it short, and change it when a decision changes.
 
 ## Context
 
-The m3l-design tokens exist, but nothing carries them into editors, terminals or code blocks, so the monte3l look stops at the docs sites. Those sites also need a shiki theme, and none is built from the tokens.
+Before m3l-themes, nothing carried the m3l-design tokens into editors, terminals or code blocks, so the monte3l look stopped at the docs sites. Those sites also needed a shiki theme built from the tokens.
 
 ## Goals
 
@@ -28,7 +28,7 @@ The m3l-design tokens exist, but nothing carries them into editors, terminals or
 
 ## Approach
 
-Copy the m3l-design tokens by release tag, resolve them once through the DTCG resolver (`m3l.resolver.json`, with its light and dark `theme` modifier), then generate each target from that one palette with a custom formatter. The VS Code theme is built first and the other targets follow. It sets every documented workbench colour key from an m3l-design semantic token ([decision 0005](decisions/0005-workbench-colours-from-semantic-roles.md), proposed), and its syntax colours come from existing roles ([decision 0001](decisions/0001-syntax-colours-from-existing-roles.md)). The terminal ANSI palette maps onto existing scales, as [decision 0004](decisions/0004-ansi-palette-from-existing-scales.md) records. The generator is Terrazzo, because it reads `m3l.resolver.json` and gives the light and dark palettes exactly ([decision 0002](decisions/0002-generator-terrazzo.md)). Each target is a Terrazzo plugin, and plain TypeScript stays the fallback. Publishing uses Trusted Publishing, with the publisher name `monte3l`. enri3l and giulmonte own the VS Code colour theme.
+Copy the m3l-design tokens by release tag, resolve them once through the DTCG resolver (`m3l.resolver.json`, with its light and dark `theme` modifier), then generate each target from that one palette with a custom formatter. The VS Code theme is the base: every other target takes its colours from the VS Code mapping in `src/vscode/`, so no target has a second mapping. The VS Code theme sets every documented workbench colour key from an m3l-design semantic token ([decision 0005](decisions/0005-workbench-colours-from-semantic-roles.md), proposed), and its syntax colours come from existing roles ([decision 0001](decisions/0001-syntax-colours-from-existing-roles.md)). The terminal ANSI palette maps onto existing scales, as [decision 0004](decisions/0004-ansi-palette-from-existing-scales.md) records. The generator is Terrazzo, because it reads `m3l.resolver.json` and gives the light and dark palettes exactly ([decision 0002](decisions/0002-generator-terrazzo.md)). Each target is a Terrazzo plugin, and plain TypeScript stays the fallback. Publishing uses Trusted Publishing, with the publisher name `monte3l`. enri3l and giulmonte own the VS Code colour theme.
 
 ## Open questions
 
