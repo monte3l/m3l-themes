@@ -13,6 +13,15 @@
 # build and test: nothing here modifies or ships them. A package URL without a
 # version covers every version, so a bump does not need a new entry, but a new
 # platform build does. Delete them if the project drops that toolchain.
+#
+# @vscode/vsce packages the VS Code extension in CI (bin/package-vsix.mjs) and
+# will publish it (decision 0003). It always installs @vscode/vsce-sign and its
+# platform builds, which are under the Microsoft Software License Terms. The
+# maintainers accepted those terms for this run-only tool (tracker: M3L-215).
+# Its install script is off (pnpm-workspace.yaml) and nothing here ships it.
+# typed-rest-client and xmlbuilder are MIT, and come in through vsce too: the
+# scan adds a licence from an extra file match (scancode-unknown,
+# scancode-unicode). Delete these if the project stops using vsce.
 allow-dependencies-licenses:
   - pkg:npm/%40img/sharp-libvips-darwin-arm64
   - pkg:npm/%40img/sharp-libvips-darwin-x64
@@ -40,3 +49,15 @@ allow-dependencies-licenses:
   - pkg:npm/lightningcss-linux-x64-musl
   - pkg:npm/lightningcss-win32-arm64-msvc
   - pkg:npm/lightningcss-win32-x64-msvc
+  - pkg:npm/%40vscode/vsce-sign
+  - pkg:npm/%40vscode/vsce-sign-alpine-arm64
+  - pkg:npm/%40vscode/vsce-sign-alpine-x64
+  - pkg:npm/%40vscode/vsce-sign-darwin-arm64
+  - pkg:npm/%40vscode/vsce-sign-darwin-x64
+  - pkg:npm/%40vscode/vsce-sign-linux-arm
+  - pkg:npm/%40vscode/vsce-sign-linux-arm64
+  - pkg:npm/%40vscode/vsce-sign-linux-x64
+  - pkg:npm/%40vscode/vsce-sign-win32-arm64
+  - pkg:npm/%40vscode/vsce-sign-win32-x64
+  - pkg:npm/typed-rest-client
+  - pkg:npm/xmlbuilder
