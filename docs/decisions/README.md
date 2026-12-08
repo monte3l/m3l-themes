@@ -12,3 +12,4 @@ says so, and the old one is marked superseded with a link forward.
 | Record | Status | Decision |
 | ------ | ------ | -------- |
 | Replace this row with the first record, or delete it | accepted | One line |
+| [0002](0002-ansi-palette-from-existing-scales.md) | accepted | The terminal ANSI palette maps onto existing m3l-design scales, with cyan computed from blue and green |
