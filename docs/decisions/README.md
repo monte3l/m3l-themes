@@ -13,3 +13,4 @@ says so, and the old one is marked superseded with a link forward.
 | ------ | ------ | -------- |
 | [0001](0001-syntax-colours-from-existing-roles.md) | accepted | Syntax colours map onto existing m3l-design roles until it ships a syntax role group |
 | [0002](0002-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
+| [0004](0004-ansi-palette-from-existing-scales.md) | accepted | The terminal ANSI palette maps onto existing m3l-design scales, with cyan computed from blue and green |
