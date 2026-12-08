@@ -22,7 +22,8 @@
   "files": [
     "dist",
     "!dist/.tsbuildinfo",
-    "!dist/vscode"
+    "!dist/vscode",
+    "!dist/ghostty"
   ],
   "scripts": {
     "build": "tsc -b tsconfig.build.json && tz build",
