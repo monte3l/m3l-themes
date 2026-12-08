@@ -12,4 +12,5 @@ says so, and the old one is marked superseded with a link forward.
 | Record | Status | Decision |
 | ------ | ------ | -------- |
 | [0001](0001-syntax-colours-from-existing-roles.md) | accepted | Syntax colours map onto existing m3l-design roles until it ships a syntax role group |
+| [0002](0002-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
 | [0003](0003-publish-both-registries.md) | proposed | Publish the VS Code theme to the Marketplace and Open VSX from one release |

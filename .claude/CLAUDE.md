@@ -13,7 +13,7 @@ A project-scope `enabledPlugins` entry in `.claude/settings.json` does not load 
 
 ## Tech Stack
 
-TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, no bundler by default. Package manager: `pnpm`. Node 22.13 or later (`.node-version`, 26, is the authority, and `check:node-version` gates drift). The generator is Terrazzo or plain TypeScript, which a spike in `docs/design.md` settles.
+TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, no bundler by default. Package manager: `pnpm`. Node 22.13 or later (`.node-version`, 26, is the authority, and `check:node-version` gates drift). The generator is Terrazzo, with one plugin per target (`docs/decisions/0002-generator-terrazzo.md`).
 
 ## Commands
 
@@ -29,6 +29,7 @@ Run any task with `pnpm <script>`.
 | `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                      |
 | `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                         |
 | `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                         |
+| `pnpm check:contrast`          | Every syntax colour reaches 4.5:1 on every surface in both themes (`bin/lib/contrast.mjs`)       |
 | `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order |
 | `pnpm prepare`                 | Installs the lefthook git hooks                                                                  |
 
