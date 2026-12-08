@@ -9,7 +9,7 @@
 Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
 
 > [!NOTE]
-> Pre-release. The VS Code, Ghostty, Zed and Windows Terminal themes, the iTerm2 presets and the JetBrains colour schemes are built, but nothing is published yet. The other targets are still to come.
+> Pre-release. Every target is built: the VS Code theme, the shiki package, the Ghostty, Zed and Windows Terminal themes, the iTerm2 presets and the JetBrains colour schemes. Nothing is published yet.
 
 ## Who is this for
 

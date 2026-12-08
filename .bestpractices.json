@@ -336,7 +336,7 @@
   "osps_vm_04_01_status": "Met",
   "osps_vm_04_01_justification": "https://github.com/monte3l/m3l-themes/blob/main/SECURITY.md#response-process publishes an advisory after a fix. No advisory has been needed so far.",
   "osps_ac_04_02_status": "Met",
-  "osps_ac_04_02_justification": "Permissions are set per job and each write scope sits in the job that needs it: pull-requests in labeler.yml's label job, contents, id-token and attestations in release.yml's finalize job, and the janitor App's token in environments.yml.",
+  "osps_ac_04_02_justification": "Permissions are set per job and each write scope sits in the job that needs it: pull-requests in labeler.yml's label job, contents, id-token and attestations in release.yml's publish and vsix-attach jobs, id-token in its publish-vscode job (registry Trusted Publishing), contents alone in its finalize job, and the janitor App's token in environments.yml.",
   "osps_br_02_02_status": "N/A",
   "osps_br_02_02_justification": "No release has been published yet.",
   "osps_br_07_02_status": "Met",
