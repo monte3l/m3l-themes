@@ -1,6 +1,6 @@
 {
   "name": "@monte3l/themes",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Editor, terminal and code-block themes generated from the m3l-design tokens.",
   "license": "MIT",
