@@ -24,6 +24,19 @@ Themes that carry the monte3l look into the tools you read and write code in: VS
   (26, the Active LTS), and CI also runs the full check on Node 24 and 22.
 - **pnpm.** The version is pinned in `packageManager` in `package.json`.
 
+## Quick start
+
+Nothing is published yet, so build the VS Code theme from source and install it by hand:
+
+```sh
+pnpm install
+pnpm build              # generates the light and dark themes into dist/
+pnpm package:vsix       # packages them as out/m3l-themes.vsix
+code --install-extension out/m3l-themes.vsix
+```
+
+Then run **Preferences: Color Theme** from the Command Palette and pick **M3L Light** or **M3L Dark**.
+
 ## Working on this repo
 
 ```sh
@@ -40,6 +53,7 @@ See [`CONTRIBUTING.md`](https://github.com/monte3l/.github/blob/main/CONTRIBUTIN
 - [`SECURITY.md`](SECURITY.md) -- reporting a vulnerability.
 - [`ROADMAP.md`](ROADMAP.md) -- what is next, what is planned and what is unchecked.
 - [`docs/design.md`](docs/design.md) -- goals, non-goals and approach.
+- [`docs/assurance-case.md`](docs/assurance-case.md) -- the security assurance case and threat model.
 
 ## License
 
