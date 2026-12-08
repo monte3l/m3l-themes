@@ -36,7 +36,7 @@
     "knip": "knip",
     "check:exports": "node bin/check-exports.mjs",
     "check:node-version": "node bin/check-node-version.mjs",
-    "check:contrast": "node bin/check-contrast.mjs",
+    "check:contrast": "pnpm build && node bin/check-contrast.mjs",
     "verify": "node bin/verify.mjs",
     "prepare": "lefthook install"
   },

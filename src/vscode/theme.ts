@@ -1,6 +1,7 @@
 /**
  * Builds VS Code colour theme documents from an m3l {@link Palette}.
  */
+import { resolveWorkbenchColor } from "./color.js";
 import type { Palette } from "./palette.js";
 import {
   SEMANTIC_TOKEN_ROLES,
@@ -8,6 +9,7 @@ import {
   TEXTMATE_SCOPES,
   syntaxColors,
 } from "./syntax.js";
+import { WORKBENCH_COLORS } from "./workbench-colors.js";
 
 /**
  * The theme variants generated, in build order.
@@ -32,29 +34,6 @@ export const THEME_VARIANTS: readonly ["light", "dark"] = ["light", "dark"];
  * ```
  */
 export type ThemeVariant = (typeof THEME_VARIANTS)[number];
-
-/**
- * VS Code workbench colour key to the m3l token id that supplies its value,
- * in emission order.
- *
- * @example
- * ```ts
- * import { WORKBENCH_COLORS } from "./theme.js";
- *
- * WORKBENCH_COLORS["editor.background"]; // "color.surface.default"
- * ```
- */
-export const WORKBENCH_COLORS: Readonly<Record<string, string>> = {
-  foreground: "color.text.primary",
-  focusBorder: "color.focus.ring",
-  "editor.background": "color.surface.default",
-  "editor.foreground": "color.text.primary",
-  "sideBar.background": "color.surface.subtle",
-  "panel.background": "color.surface.subtle",
-  "activityBar.background": "color.surface.sunken",
-  "statusBar.background": "color.surface.sunken",
-  "titleBar.activeBackground": "color.surface.sunken",
-};
 
 /**
  * One TextMate syntax rule in a VS Code colour theme.
@@ -161,8 +140,8 @@ export function themeFileName(variant: ThemeVariant): string {
  * @returns the theme document, with one `tokenColors` rule per syntax role
  *   and no font styles.
  * @throws Error naming the VS Code key and the token id when a workbench
- *   token is not an own key of `palette`, or naming the syntax role and the
- *   token id when a syntax token is not.
+ *   token is not an own key of `palette` (see {@link resolveWorkbenchColor}),
+ *   or naming the syntax role and the token id when a syntax token is not.
  *
  * @example
  * ```ts
@@ -180,16 +159,8 @@ export function buildVscodeTheme(
   variant: ThemeVariant,
 ): VscodeColorTheme {
   const colors: Record<string, string> = {};
-  for (const [key, tokenId] of Object.entries(WORKBENCH_COLORS)) {
-    const value = Object.hasOwn(palette, tokenId)
-      ? palette[tokenId]
-      : undefined;
-    if (value === undefined) {
-      throw new Error(
-        `VS Code colour ${key} maps to token ${tokenId}, which is not in the palette`,
-      );
-    }
-    colors[key] = value;
+  for (const [key, entry] of Object.entries(WORKBENCH_COLORS)) {
+    colors[key] = resolveWorkbenchColor(key, entry, palette, variant);
   }
   const roleColors = syntaxColors(palette, variant);
   const tokenColors: TokenColor[] = SYNTAX_ROLE_NAMES.map((role) => ({

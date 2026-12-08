@@ -7,6 +7,11 @@ import type {
 } from "@terrazzo/parser";
 import { describe, expect, it, vi } from "vitest";
 import { vscodeThemePlugin } from "../src/vscode/plugin.js";
+import { WORKBENCH_COLORS } from "../src/vscode/workbench-colors.js";
+import {
+  allReachableTokens,
+  tokensOfEntry,
+} from "./helpers/workbench-tokens.js";
 
 function color(id: string, hex: string): TokenNormalized {
   return {
@@ -16,25 +21,24 @@ function color(id: string, hex: string): TokenNormalized {
   } as unknown as TokenNormalized;
 }
 
-/** Every token WORKBENCH_COLORS and the syntax roles map, one colour per variant. */
+/** Every token WORKBENCH_COLORS and the syntax roles read; the syntax-role and a few surface tokens are pinned, the rest are grey. */
 function tokenSet(surface: string, text: string): TokenNormalizedSet {
+  const pinned: Record<string, string> = {
+    "color.text.primary": text,
+    "color.focus.ring": "#692746",
+    "color.surface.default": surface,
+    "color.text.secondary": "#554d50",
+    "color.text.tertiary": "#6f6669",
+    "color.accent.text": "#692747",
+    "color.wine.600": "#8f3c63",
+    "color.wine.300": "#e799b9",
+    "color.status.info.text": "#065da0",
+    "color.status.success.text": "#086d31",
+    "color.status.warning.text": "#7d4f0a",
+    "color.status.danger.text": "#963730",
+  };
   return Object.fromEntries(
-    [
-      color("color.text.primary", text),
-      color("color.focus.ring", "#692746"),
-      color("color.surface.default", surface),
-      color("color.surface.subtle", "#faf5f7"),
-      color("color.surface.sunken", "#ece6e8"),
-      color("color.text.secondary", "#554d50"),
-      color("color.text.tertiary", "#6f6669"),
-      color("color.accent.text", "#692747"),
-      color("color.wine.600", "#8f3c63"),
-      color("color.wine.300", "#e799b9"),
-      color("color.status.info.text", "#065da0"),
-      color("color.status.success.text", "#086d31"),
-      color("color.status.warning.text", "#7d4f0a"),
-      color("color.status.danger.text", "#963730"),
-    ].map((t) => [t.id, t]),
+    allReachableTokens().map((id) => [id, color(id, pinned[id] ?? "#808080")]),
   );
 }
 
@@ -169,12 +173,19 @@ describe("vscodeThemePlugin", () => {
     expect(written).toEqual([]);
   });
 
-  it("lets a missing-token error propagate", async () => {
-    const { "color.focus.ring": _dropped, ...incomplete } = LIGHT;
+  it("lets a missing-token error naming the key and token propagate", async () => {
+    const [key, entry] = Object.entries(WORKBENCH_COLORS).find(
+      ([, e]) => typeof e === "string" || typeof e.token === "string",
+    ) ?? ["", ""];
+    const token = tokensOfEntry(entry)[0] ?? "";
+    expect(token).not.toBe("");
+    const { [token]: _dropped, ...incomplete } = LIGHT;
     const { options, written } = fakeBuild(() => incomplete);
 
     await expect(runBuild(vscodeThemePlugin(), options)).rejects.toThrow(
-      /color\.focus\.ring/,
+      new RegExp(
+        `${key.replace(".", "\\.")}[\\s\\S]*${token.replaceAll(".", "\\.")}`,
+      ),
     );
     expect(written).toEqual([]);
   });

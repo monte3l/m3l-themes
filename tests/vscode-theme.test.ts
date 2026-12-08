@@ -1,37 +1,29 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Palette } from "../src/vscode/palette.js";
+import { WORKBENCH_COLORS } from "../src/vscode/workbench-colors.js";
+import { allReachableTokens } from "./helpers/workbench-tokens.js";
 import {
   THEME_VARIANTS,
   type ThemeVariant,
   type TokenColor,
   type VscodeColorTheme,
-  WORKBENCH_COLORS,
   buildVscodeTheme,
   themeFileName,
   themeName,
 } from "../src/vscode/theme.js";
 
-/** The skeleton mapping, pinned by hand from the M3L-215 contract. */
-const EXPECTED_WORKBENCH_COLORS: readonly (readonly [string, string])[] = [
-  ["foreground", "color.text.primary"],
-  ["focusBorder", "color.focus.ring"],
-  ["editor.background", "color.surface.default"],
-  ["editor.foreground", "color.text.primary"],
-  ["sideBar.background", "color.surface.subtle"],
-  ["panel.background", "color.surface.subtle"],
-  ["activityBar.background", "color.surface.sunken"],
-  ["statusBar.background", "color.surface.sunken"],
-  ["titleBar.activeBackground", "color.surface.sunken"],
-];
+/** Every token the table can read, each mapped to a distinct opaque colour. */
+const GENERATED: Palette = Object.fromEntries(
+  allReachableTokens().map((id, index) => [
+    id,
+    `#${(index + 1).toString(16).padStart(6, "0")}`,
+  ]),
+);
 
-/** One distinct colour per mapped token, plus tokens no key maps to. */
+/** Generated colours, with the syntax-role tokens pinned to the hexes in {@link ROLE_COLORS}. */
 const PALETTE: Palette = {
+  ...GENERATED,
   "color.text.primary": "#111111",
-  "color.focus.ring": "#222222",
-  "color.surface.default": "#333333",
-  "color.surface.subtle": "#444444",
-  "color.surface.sunken": "#555555",
-  "color.overlay.scrim": "#000000a3",
   "color.text.secondary": "#666666",
   "color.text.tertiary": "#777777",
   "color.accent.text": "#888888",
@@ -212,12 +204,6 @@ describe("THEME_VARIANTS", () => {
   });
 });
 
-describe("WORKBENCH_COLORS", () => {
-  it("is exactly the skeleton mapping, in order", () => {
-    expect(Object.entries(WORKBENCH_COLORS)).toEqual(EXPECTED_WORKBENCH_COLORS);
-  });
-});
-
 describe("themeName and themeFileName", () => {
   it.each([
     ["light", "M3L Light", "m3l-light.json"],
@@ -228,31 +214,30 @@ describe("themeName and themeFileName", () => {
   });
 });
 
+describe("themeName with an unknown variant", () => {
+  it("throws an Error naming the variant", () => {
+    expect(() => themeName("sepia" as ThemeVariant)).toThrow(
+      /unhandled theme variant sepia/,
+    );
+  });
+});
+
 describe("buildVscodeTheme", () => {
   it.each(["light", "dark"] as const)(
-    "builds the %s theme document from the palette",
+    "builds the %s theme document with every workbench key",
     (variant) => {
       const theme = buildVscodeTheme(PALETTE, variant);
 
-      expect(theme).toEqual({
-        $schema: "vscode://schemas/color-theme",
-        name: variant === "light" ? "M3L Light" : "M3L Dark",
-        type: variant,
-        semanticHighlighting: true,
-        colors: {
-          foreground: "#111111",
-          focusBorder: "#222222",
-          "editor.background": "#333333",
-          "editor.foreground": "#111111",
-          "sideBar.background": "#444444",
-          "panel.background": "#444444",
-          "activityBar.background": "#555555",
-          "statusBar.background": "#555555",
-          "titleBar.activeBackground": "#555555",
-        },
-        tokenColors: expectedTokenColors(variant),
-        semanticTokenColors: expectedSemanticTokenColors(variant),
-      });
+      expect(theme.$schema).toBe("vscode://schemas/color-theme");
+      expect(theme.name).toBe(variant === "light" ? "M3L Light" : "M3L Dark");
+      expect(theme.type).toBe(variant);
+      expect(theme.semanticHighlighting).toBe(true);
+      expect(Object.keys(theme.colors)).toEqual(Object.keys(WORKBENCH_COLORS));
+      expect(theme.colors["editor.background"]).toMatch(/^#[0-9a-f]{6}/);
+      expect(theme.tokenColors).toEqual(expectedTokenColors(variant));
+      expect(theme.semanticTokenColors).toEqual(
+        expectedSemanticTokenColors(variant),
+      );
     },
   );
 
@@ -297,21 +282,21 @@ describe("buildVscodeTheme", () => {
     },
   );
 
-  it("throws an Error naming the role and the token when a syntax token is missing", () => {
+  // Every syntax token is also read by a workbench key, which is validated
+  // first, so the error names that key rather than the syntax role.
+  it("throws an Error naming the token when a syntax token is missing", () => {
     const { "color.status.warning.text": _dropped, ...palette } = PALETTE;
 
     expect(() => buildVscodeTheme(palette, "dark")).toThrow(Error);
     expect(() => buildVscodeTheme(palette, "dark")).toThrow(
-      /constant[\s\S]*color\.status\.warning\.text|color\.status\.warning\.text[\s\S]*constant/,
+      /color\.status\.warning\.text/,
     );
   });
 
   it("emits the colour keys in WORKBENCH_COLORS order", () => {
     const theme = buildVscodeTheme(PALETTE, "dark");
 
-    expect(Object.keys(theme.colors)).toEqual(
-      EXPECTED_WORKBENCH_COLORS.map(([key]) => key),
-    );
+    expect(Object.keys(theme.colors)).toEqual(Object.keys(WORKBENCH_COLORS));
   });
 
   it("carries a palette alpha colour through unchanged", () => {

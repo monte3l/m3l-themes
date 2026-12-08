@@ -15,3 +15,4 @@ says so, and the old one is marked superseded with a link forward.
 | [0002](0002-generator-terrazzo.md) | accepted | Generate the themes with Terrazzo |
 | [0003](0003-publish-both-registries.md) | accepted | Publish the VS Code theme to the Marketplace and Open VSX from one release |
 | [0004](0004-ansi-palette-from-existing-scales.md) | accepted | The terminal ANSI palette maps onto existing m3l-design scales, with cyan computed from blue and green |
+| [0005](0005-workbench-colours-from-semantic-roles.md) | proposed | Every VS Code workbench colour key maps onto an m3l-design semantic token, with alphas for translucent keys |
