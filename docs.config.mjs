@@ -10,6 +10,9 @@ export default {
   siteUrl: "https://themes.monte3l.com",
   designDir: "design",
   // manifest: "package.json", // or ".claude-plugin/plugin.json": its homepage must equal siteUrl
+  // Code blocks in this repository's own light and dark themes, through shiki
+  // (tracker: M3L-214). Reads dist/themes/vscode/, so `pnpm build` runs first.
+  highlight: "bin/docs-highlight.mjs",
   navGroups: ["Start", "Project", "Security"],
   pages: [
     { src: "README.md", out: "index.html", group: "Start", label: "Overview" },
