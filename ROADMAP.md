@@ -18,7 +18,7 @@ that stay true until something changes are written here.
 
 The numbered items are in the order the project expects to do them. None of them is an issue yet, because nobody has committed to one.
 
-- **Triage the open OpenSSF Scorecard alerts** ([#13](https://github.com/monte3l/m3l-themes/issues/13)). Three code-scanning alerts are open and `SECURITY.md` records only two as accepted. Each is fixed, or dismissed with its reason added to the accepted findings table there. (tracker: M3L-4)
+- **Reach the OpenSSF Best Practices passing badge** ([#13](https://github.com/monte3l/m3l-themes/issues/13)). Scorecard's CII-Best-Practices check scores low while the badge is in progress, so its alert stays open and is not dismissed. The badge needs the remaining answers on bestpractices.dev, and its release notes criterion needs a first release. Of the other alerts once open, Code-Review clears as approved pull requests fill the commits it reads, and Maintained is in the accepted findings table in `SECURITY.md`. (tracker: M3L-4)
 
 1. **shiki theme on npm.** The same theme JSON, for code blocks on the `*.monte3l.com` sites. (tracker: M3L-50)
 2. **Terminal and editor ports.** Ghostty, iTerm2, Windows Terminal, Zed and JetBrains. (tracker: M3L-51)
