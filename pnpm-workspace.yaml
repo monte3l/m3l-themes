@@ -11,6 +11,13 @@ allowBuilds:
   # the build with a notice instead of erroring when no compiler toolchain
   # is available.
   unrs-resolver: false
+  # @vscode/vsce-sign's postinstall fetches a platform binary that only
+  # `vsce publish` and signature checks use. `vsce package` does not need it,
+  # and publishing happens elsewhere (decision 0003), so it stays off.
+  "@vscode/vsce-sign": false
+  # esbuild arrives through @terrazzo/cli. Its postinstall only checks the
+  # platform binary, which pnpm already installs as an optional dependency.
+  esbuild: false
 
 # GHSA-g3hv-75wg-m249: minimatch before 11.0.1 is open to a denial of service.
 # The vulnerable 10.x copy arrives through eslint-plugin-tsdoc and

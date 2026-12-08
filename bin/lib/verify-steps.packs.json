@@ -4,5 +4,11 @@
     "group": "test",
     "name": "Check syntax colour contrast",
     "cmd": ["pnpm", "check:contrast"]
+  },
+  {
+    "id": "vsix",
+    "group": "build",
+    "name": "Package the VS Code extension",
+    "cmd": ["pnpm", "package:vsix"]
   }
 ]

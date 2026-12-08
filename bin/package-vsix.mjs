@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+/**
+ * Packages the VS Code extension as a `.vsix` file, without publishing it
+ * (tracker: M3L-215). Publishing is a separate release step (decision 0003).
+ *
+ * `pnpm build` must run first: it writes the two theme files that this
+ * script copies. The script stages the extension in `out/vscode/`:
+ *
+ * - `package.json` from `vscode/extension.json`, with the version of the
+ *   root `package.json`, so release-please moves one version for both;
+ * - `README.md` from `vscode/README.md` (the root README has badges that
+ *   the Marketplace does not accept);
+ * - `LICENSE` from the repository root;
+ * - `themes/` from `dist/themes/vscode/`, the files the Terrazzo plugin wrote.
+ *
+ * Then it runs `vsce package` there and writes `out/m3l-themes.vsix`. The
+ * staging folder is rebuilt on every run, so a stale theme file never ships.
+ * Any missing input or a failed `vsce` run exits non-zero.
+ */
+import { spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const stage = path.join(root, "out", "vscode");
+const vsixPath = path.join(root, "out", "m3l-themes.vsix");
+const themesDir = path.join(root, "dist", "themes", "vscode");
+
+/** Prints one error line and exits non-zero. */
+function fail(message) {
+  console.error(`package-vsix: ${message}`);
+  process.exit(1);
+}
+
+const rootPkg = JSON.parse(
+  readFileSync(path.join(root, "package.json"), "utf8"),
+);
+const manifest = JSON.parse(
+  readFileSync(path.join(root, "vscode", "extension.json"), "utf8"),
+);
+if (typeof rootPkg.version !== "string") {
+  fail("package.json has no version string");
+}
+manifest.version = rootPkg.version;
+
+const themes = manifest.contributes?.themes;
+if (!Array.isArray(themes) || themes.length === 0) {
+  fail("vscode/extension.json declares no contributes.themes");
+}
+
+rmSync(stage, { recursive: true, force: true });
+rmSync(vsixPath, { force: true });
+mkdirSync(path.join(stage, "themes"), { recursive: true });
+
+for (const theme of themes) {
+  const name = path.posix.basename(theme.path);
+  // The theme is staged as themes/<name>, so the manifest must point there.
+  if (path.posix.normalize(theme.path) !== `themes/${name}`) {
+    fail(`theme path ${theme.path} must be ./themes/<file>.json`);
+  }
+  const source = path.join(themesDir, name);
+  if (!existsSync(source)) {
+    fail(`${path.relative(root, source)} is missing: run \`pnpm build\` first`);
+  }
+  copyFileSync(source, path.join(stage, "themes", name));
+}
+
+writeFileSync(
+  path.join(stage, "package.json"),
+  `${JSON.stringify(manifest, null, 2)}\n`,
+);
+copyFileSync(
+  path.join(root, "vscode", "README.md"),
+  path.join(stage, "README.md"),
+);
+copyFileSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE"));
+
+const require = createRequire(import.meta.url);
+const vsce = path.join(
+  path.dirname(require.resolve("@vscode/vsce/package.json")),
+  "vsce",
+);
+const result = spawnSync(
+  process.execPath,
+  [vsce, "package", "--no-dependencies", "--out", vsixPath],
+  { cwd: stage, stdio: "inherit" },
+);
+if (result.error) fail(`could not run vsce: ${result.error.message}`);
+if (result.status !== 0) {
+  fail(
+    result.signal
+      ? `vsce package was killed by ${result.signal}`
+      : `vsce package exited with ${result.status}`,
+  );
+}
+console.log(`package-vsix: wrote ${path.relative(root, vsixPath)}`);
