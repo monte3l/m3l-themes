@@ -25,7 +25,8 @@
     "!dist/vscode",
     "!dist/ghostty",
     "!dist/iterm2",
-    "!dist/zed"
+    "!dist/zed",
+    "!dist/windows-terminal"
   ],
   "scripts": {
     "build": "tsc -b tsconfig.build.json && tz build",
