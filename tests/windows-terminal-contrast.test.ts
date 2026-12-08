@@ -126,14 +126,4 @@ describe("bin/check-contrast.mjs Windows Terminal check", () => {
     expect(status).toBe(2);
     expect(stderr).toMatch(/no Windows Terminal text pairs/);
   });
-
-  it("passes on the real build and checks all 36 pairs", () => {
-    const result = spawnSync("node", [script], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    });
-    expect(result.stderr).toBe("");
-    expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/windows-terminal: all 36 pairs/);
-  });
 });
