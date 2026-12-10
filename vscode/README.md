@@ -21,6 +21,10 @@ For the icons, run **Preferences: File Icon Theme** and pick **M3L Icons**, or *
 
 To install a `.vsix` file by hand, run **Extensions: Install from VSIX...** and pick the file.
 
+## Two background shades on macOS
+
+If part of the editor shows a slightly darker shade than the rest, the cause is VS Code's hardware-accelerated rendering, not the theme. Run **Preferences: Configure Runtime Arguments**, add `"disable-hardware-acceleration": true` to `argv.json`, then quit and reopen VS Code.
+
 ## Source
 
 The themes are built from [monte3l/m3l-themes](https://github.com/monte3l/m3l-themes). Never edit the theme files in the extension: they are generated, and a change belongs in the generator.

@@ -74,6 +74,18 @@ To try a change on `main` before it is released, every run of the [verify workfl
 
 To remove it, uninstall **M3L Themes** from the Extensions view.
 
+### Two background shades on macOS
+
+On some Macs, VS Code paints part of the editor in a slightly darker, more purple shade than the rest, for example in a new empty tab. The theme sets one colour for the whole editor, and the same block appears with a built-in theme given the same background colour. The cause is VS Code's hardware-accelerated rendering, which a tinted dark background makes visible, while a neutral grey hides it.
+
+To fix it, turn hardware acceleration off:
+
+1. Run **Preferences: Configure Runtime Arguments** from the Command Palette. It opens `argv.json`.
+2. Add `"disable-hardware-acceleration": true`.
+3. Quit VS Code fully and open it again.
+
+The editor settings `editor.experimentalGpuAcceleration` and `editor.minimap.enabled`, and the `force-color-profile` runtime argument, do not change it.
+
 ### Build it yourself
 
 ```sh
