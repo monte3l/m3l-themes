@@ -9,7 +9,7 @@ Read @../docs/design.md before changing behaviour. Decisions are in `docs/decisi
 
 ## Setup
 
-A project-scope `enabledPlugins` entry in `.claude/settings.json` does not load a plugin until each clone installs it. Run `claude plugin install <id> --scope project` once per clone for each plugin listed there, then `/reload-plugins`. The `subagent-rows` mod under `.claude/skills/` loads without an install, after the workspace-trust check.
+A project-scope `enabledPlugins` entry in `.claude/settings.json` does not load a plugin until each clone installs it. Run `claude plugin install <id> --scope project` once per clone for each plugin listed there, then `/reload-plugins`. The `m3l-*` plugins from the `monte3l` marketplace stay out of `.claude/settings.json`: each contributor who wants one runs `claude plugin install <name>@monte3l --scope local`, which enables it in the uncommitted `.claude/settings.local.json` for that clone only. The `subagent-rows` mod under `.claude/skills/` loads without an install, after the workspace-trust check.
 
 ## Tech Stack
 
