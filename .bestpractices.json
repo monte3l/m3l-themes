@@ -148,7 +148,7 @@
   "documentation_roadmap_status": "Met",
   "documentation_roadmap_justification": "https://github.com/monte3l/m3l-themes/blob/main/ROADMAP.md.",
   "documentation_architecture_status": "Met",
-  "documentation_architecture_justification": "https://github.com/monte3l/m3l-themes/blob/main/docs/design.md#approach describes the pipeline (vendored tokens, one resolver pass, a Terrazzo plugin per target), and https://github.com/monte3l/m3l-themes/blob/main/docs/decisions/ records each design decision.",
+  "documentation_architecture_justification": "https://github.com/monte3l/m3l-themes/blob/main/docs/design.md#approach describes the pipeline (vendored tokens, one resolver pass, a Terrazzo plugin per target), and https://github.com/monte3l/m3l-themes/blob/main/README.md#where-the-colours-come-from maps each part of the theme to its source file and the decision behind it.",
   "documentation_security_status": "Met",
   "documentation_security_justification": "https://github.com/monte3l/m3l-themes/blob/main/SECURITY.md#what-you-can-and-cannot-expect and https://github.com/monte3l/m3l-themes/blob/main/docs/assurance-case.md.",
   "documentation_quick_start_status": "Met",

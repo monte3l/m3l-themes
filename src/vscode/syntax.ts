@@ -1,5 +1,5 @@
 /**
- * The syntax colour roles of ADR 0001 (`docs/decisions/0001-syntax-colours-from-existing-roles.md`):
+ * The syntax colour roles of ADR 0001 (private record, Confluence page 5701638):
  * which m3l token supplies each role, and which TextMate scopes and semantic
  * token types each role colours.
  */
