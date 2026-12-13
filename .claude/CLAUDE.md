@@ -5,7 +5,7 @@ m3l-themes generates editor, terminal and code-block themes from the m3l-design 
 - Theme files are generated. Change the generator, never a generated file.
 - `design/` is a vendored copy of m3l-design, never edited by hand. Re-sync it with `bin/sync-design.sh <tag> <path-to-m3l-themes>`, run from an m3l-design checkout: the script lives in m3l-design, not in this repository.
 
-Read @../docs/design.md before changing behaviour. Decisions are in `docs/decisions/`.
+Read @../docs/design.md before changing behaviour. Decision 0002 (the generator) stays in `docs/decisions/`. The other decision records are in the owners' private Confluence space, under page 5308438. A cloud session reads them through the Atlassian connector; a local one cannot, so `docs/design.md` and the README restate what each decision means for the code.
 
 ## Setup
 

@@ -20,15 +20,12 @@ CHANGELOG.md
 # The working-tracker-items skill starter (blueprint/files/), for the same reason.
 .claude/skills/working-tracker-items/SKILL.md
 # Also verbatim from the org blueprint (monte3l/.github): the docs-live workflow,
-# the docs kit config, the security policy, the decisions README and the
-# knowledge base. They were never Prettier-formatted, and reformatting one
+# the docs kit config and the security policy. They were never Prettier-formatted, and reformatting one
 # would stop the org template sync from refreshing it. Only a file the project
 # has rewritten for itself, such as README.md, is checked.
 .github/workflows/docs-live.yml
 docs.config.mjs
 SECURITY.md
-docs/decisions/README.md
-knowledge/
 # The vendored m3l-design copy. Replaced whole by bin/sync-design.sh, run
 # from an m3l-design checkout, and never edited, so it is never reformatted
 # either.

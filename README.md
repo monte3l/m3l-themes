@@ -45,7 +45,7 @@ These previews show the editor colours only. They were rendered with shiki from 
 
 ### Icon themes
 
-The extension also adds a file icon theme and a product icon theme, drawn from the m3l-design glyph font ([decision 0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md)).
+The extension also adds a file icon theme and a product icon theme, drawn from the m3l-design glyph font (decision 0006).
 
 | Theme              | Pick it with                        | Label       | What it covers                                                                                                                                                              |
 | ------------------ | ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,7 +93,7 @@ pnpm build          # writes dist/themes/vscode/ and dist/themes/vscode-icons/
 pnpm package:vsix   # stages the extension and writes out/m3l-themes.vsix
 ```
 
-`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because `release.yml` publishes to both registries as a release step ([decision 0003](docs/decisions/0003-publish-both-registries.md)). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
+`pnpm package:vsix` needs the build first. It packages the extension with `vsce package` and never publishes it, because `release.yml` publishes to both registries as a release step (decision 0003). The theme files are also exported from the npm package as `@monte3l/themes/vscode/light.json` and `@monte3l/themes/vscode/dark.json`, which is how shiki uses them (see [Shiki theme](#shiki-theme)).
 
 Never edit a generated theme file. A change belongs in the generator under `src/vscode/` or `src/vscode-icons/`, and a hand edit is lost on the next build.
 
@@ -101,13 +101,15 @@ Never edit a generated theme file. A change belongs in the generator under `src/
 
 Every colour is an m3l-design token from the vendored copy in `design/`. No colour is picked inside this repository, apart from the alphas that VS Code needs for translucent highlights.
 
-| Part of the theme                                              | Source in the code                                         | Decision                                                                        |
-| -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| The generator: one Terrazzo plugin reads `m3l.resolver.json`   | `src/vscode/plugin.ts`, `terrazzo.config.mjs`              | [0002](docs/decisions/0002-generator-terrazzo.md)                               |
-| Syntax colours: TextMate scopes and semantic tokens            | `src/vscode/syntax.ts`                                     | [0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)               |
-| Workbench colours: all 971 documented keys, with their alphas  | `src/vscode/workbench-colors.ts`, `vscode/color-keys.json` | [0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md) (proposed) |
-| Terminal colours: the 16 `terminal.ansi*` keys                 | `src/vscode/workbench-colors.ts`                           | [0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)                |
-| File icon colours: `color.text.secondary`, `color.accent.text` | `src/vscode-icons/themes.ts`                               | [0006](docs/decisions/0006-icon-themes-from-the-glyph-font.md)                  |
+| Part of the theme                                              | Source in the code                                         | Decision                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| The generator: one Terrazzo plugin reads `m3l.resolver.json`   | `src/vscode/plugin.ts`, `terrazzo.config.mjs`              | [0002](docs/decisions/0002-generator-terrazzo.md) |
+| Syntax colours: TextMate scopes and semantic tokens            | `src/vscode/syntax.ts`                                     | 0001                                              |
+| Workbench colours: all 971 documented keys, with their alphas  | `src/vscode/workbench-colors.ts`, `vscode/color-keys.json` | 0005 (proposed)                                   |
+| Terminal colours: the 16 `terminal.ansi*` keys                 | `src/vscode/workbench-colors.ts`                           | 0004                                              |
+| File icon colours: `color.text.secondary`, `color.accent.text` | `src/vscode-icons/themes.ts`                               | 0006                                              |
+
+Decision 0002 is in [`docs/decisions/`](docs/decisions/0002-generator-terrazzo.md). The other decision records are kept in the owners' private planning space, not in this repository, so the table names them by number. [`GOVERNANCE.md`](GOVERNANCE.md) says how they are made.
 
 A colour changes in m3l-design first. Re-sync `design/` to the new release, rebuild, and the theme follows.
 
@@ -117,7 +119,7 @@ A colour changes in m3l-design first. Re-sync `design/` to the new release, rebu
 
 - **Syntax colours.** The nine roles in `SYNTAX_ROLES` (`bin/lib/contrast.mjs`) on every surface in `SURFACES`, read from the tokens. A test keeps `SYNTAX_ROLES` equal to the mapping in `src/vscode/syntax.ts`, so a new role is added in both places and in decision 0001.
 - **Workbench text.** Every pair in `TEXT_PAIRS` (`src/vscode/workbench-colors.ts`), read from the built theme files. A pair names a text key and the background keys under it, from the bottom layer up, so a translucent highlight is checked over the surface it covers. A pair can be limited to one theme.
-- **Syntax colours on highlights.** Every pair in `SYNTAX_HIGHLIGHT_PAIRS` (`src/vscode/workbench-colors.ts`): each syntax role on each highlight that code keeps its syntax colours on, read from the built theme's `tokenColors` ([decision 0007](docs/decisions/0007-highlights-capped-for-syntax-colours.md)). Reported as the `vscode-syntax` set.
+- **Syntax colours on highlights.** Every pair in `SYNTAX_HIGHLIGHT_PAIRS` (`src/vscode/workbench-colors.ts`): each syntax role on each highlight that code keeps its syntax colours on, read from the built theme's `tokenColors` (decision 0007). Reported as the `vscode-syntax` set.
 - **Ghostty.** Every pair in `GHOSTTY_TEXT_PAIRS` (`src/ghostty/theme.ts`), read from the built Ghostty theme files (see [Ghostty theme](#ghostty-theme)).
 - **iTerm2 presets.** Every pair in `ITERM2_TEXT_PAIRS` (`src/iterm2/preset.ts`), read from the built presets. See [iTerm2 presets](#iterm2-presets).
 - **Zed.** Every pair in `ZED_TEXT_PAIRS` (`src/zed/theme.ts`), read from the built Zed theme family (see [Zed theme](#zed-theme)).
@@ -158,7 +160,7 @@ const html = highlighter.codeToHtml("const answer = 42;", {
 });
 ```
 
-`tests/shiki-theme.test.ts` renders a sample with shiki in each theme and checks the colours against the table in [decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md).
+`tests/shiki-theme.test.ts` renders a sample with shiki in each theme and checks the colours against the table in decision 0001.
 
 `release.yml` publishes the package to npm through npm trusted publishing, with provenance.
 
@@ -206,7 +208,7 @@ theme = light:m3l-light,dark:m3l-dark
 
 ### Where the colours come from
 
-Every Ghostty colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)). Ghostty takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
+Every Ghostty colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping (decision 0004). Ghostty takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
 
 | Ghostty option         | VS Code colour                                 |
 | ---------------------- | ---------------------------------------------- |
@@ -233,7 +235,7 @@ A test fails while the committed files differ from what the generator writes, an
 
 ## iTerm2 presets
 
-Two colour presets, `iterm2/m3l-light.itermcolors` and `iterm2/m3l-dark.itermcolors`, carry the same terminal colours as the VS Code theme: the 16 ANSI colours of [decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md), the background and foreground, the cursor, the selection and the link colour.
+Two colour presets, `iterm2/m3l-light.itermcolors` and `iterm2/m3l-dark.itermcolors`, carry the same terminal colours as the VS Code theme: the 16 ANSI colours of decision 0004, the background and foreground, the cursor, the selection and the link colour.
 
 Run `npx @monte3l/themes install iterm2` to add them as a Dynamic Profile (see [Install a terminal theme with one command](#install-a-terminal-theme-with-one-command)). To import a preset by hand:
 
@@ -265,7 +267,7 @@ Copy `zed/m3l.json` into `~/.config/zed/themes/` on macOS and Linux, or `%USERPR
 
 ### Where the colours come from
 
-Zed has its own colour keys, so each one names the VS Code colour it copies. The Zed theme then follows the VS Code workbench mapping ([decision 0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md)), the syntax roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)) and the ANSI palette ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)), and cannot drift from them.
+Zed has its own colour keys, so each one names the VS Code colour it copies. The Zed theme then follows the VS Code workbench mapping (decision 0005), the syntax roles (decision 0001) and the ANSI palette (decision 0004), and cannot drift from them.
 
 | Zed colours                                           | Source                                                                                                                                                                                                            |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -305,7 +307,7 @@ To follow the app theme, give a profile both schemes:
 
 ### Where the colours come from
 
-Every Windows Terminal colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)). Windows Terminal takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
+Every Windows Terminal colour is the VS Code `terminal.*` colour of the same theme, read from `WORKBENCH_COLORS`, so the two targets share one ANSI mapping (decision 0004). Windows Terminal takes only opaque colours, so the selection background, which VS Code draws translucent, is composited over the terminal background.
 
 | Scheme property                | VS Code colour                                              |
 | ------------------------------ | ----------------------------------------------------------- |
@@ -341,7 +343,7 @@ Two editor colour schemes, `jetbrains/m3l-light.icls` and `jetbrains/m3l-dark.ic
 
 ### Where the colours come from
 
-The schemes copy the colours of the built VS Code theme, so they follow the syntax roles ([decision 0001](docs/decisions/0001-syntax-colours-from-existing-roles.md)), the ANSI palette ([decision 0004](docs/decisions/0004-ansi-palette-from-existing-scales.md)) and the workbench mapping ([decision 0005](docs/decisions/0005-workbench-colours-from-semantic-roles.md)) without a second mapping. `JETBRAINS_COLORS` names the VS Code colour behind each editor colour, and `JETBRAINS_ATTRIBUTES` names the syntax role or VS Code colour behind each text attribute. Both are in `src/jetbrains/scheme.ts`, and the Terrazzo plugin is `src/jetbrains/plugin.ts`.
+The schemes copy the colours of the built VS Code theme, so they follow the syntax roles (decision 0001), the ANSI palette (decision 0004) and the workbench mapping (decision 0005) without a second mapping. `JETBRAINS_COLORS` names the VS Code colour behind each editor colour, and `JETBRAINS_ATTRIBUTES` names the syntax role or VS Code colour behind each text attribute. Both are in `src/jetbrains/scheme.ts`, and the Terrazzo plugin is `src/jetbrains/plugin.ts`.
 
 The light scheme inherits from **Default** and the dark one from **Darcula**, so every attribute the schemes leave unset keeps its parent's colour. That includes the language-specific keys the parent sets itself, such as the XML and HTML tag colours in Darcula.
 
@@ -351,7 +353,7 @@ A JetBrains scheme stores opaque colours only, so each translucent VS Code colou
 
 - each text attribute on the editor background;
 - the editor text on the caret row, the selections, the search results, the identifier highlights and the matched brace;
-- every syntax role on the caret row, the selections, the identifier highlights and the matched brace ([decision 0007](docs/decisions/0007-highlights-capped-for-syntax-colours.md)). Search results repaint their text with the VS Code find-match colours, as VS Code does, so the syntax colours are not checked there;
+- every syntax role on the caret row, the selections, the identifier highlights and the matched brace (decision 0007). Search results repaint their text with the VS Code find-match colours, as VS Code does, so the syntax colours are not checked there;
 - the line numbers on the gutter;
 - the console output and each ANSI colour that carries text on the console background, and the console text on the three ANSI colours that sit on the background side.
 
