@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/monte3l/m3l-themes/compare/v1.1.0...v1.1.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **vscode:** leave the diff gutter untinted beside changed lines ([#93](https://github.com/monte3l/m3l-themes/issues/93)) ([2cded3e](https://github.com/monte3l/m3l-themes/commit/2cded3e50075a999e0b51893d77108eb3e1d4d8e))
+
 ## [1.1.0](https://github.com/monte3l/m3l-themes/compare/v1.0.0...v1.1.0) (2026-12-08)
 
 
