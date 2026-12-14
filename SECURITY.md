@@ -42,7 +42,7 @@ Dependency Review fails a pull request that adds a dependency with a high or cri
 
 ### Adding a dependency
 
-A dependency is selected in an issue before the pull request: by whether the project can do without it, whether it is maintained, and whether its license is on the allow-list in `.github/workflows/dependency-review.yml`. It is obtained from the npm registry through the committed lockfile, which pins an exact version and an integrity hash, and CI installs it with a frozen lockfile. A package that needs an install script is allowed one only by name in `pnpm-workspace.yaml`. It is tracked by Dependabot, which proposes updates weekly after a cooldown, and by Dependency Review, which fails a pull request that adds a vulnerable or disallowed one. A tool used only in CI, like the deploy tool, gets its own directory under `tools/` with its own lockfile. How each dependency fits the threat model is in [`docs/assurance-case.md`](docs/assurance-case.md).
+A dependency is selected in an issue before the pull request: by whether the project can do without it, whether it is maintained, and whether its license is on the allow-list in `.github/workflows/dependency-review.yml`. It is obtained from the npm registry through the committed lockfile, which pins an exact version and an integrity hash, and CI installs it with a frozen lockfile. A package that needs an install script is allowed one only by name in `pnpm-workspace.yaml`. It is tracked by Dependabot, which proposes updates weekly after a cooldown, and by Dependency Review, which fails a pull request that adds a vulnerable or disallowed one. A tool used only in CI, like the extension publish tools, gets its own directory under `tools/` with its own lockfile. How each dependency fits the threat model is in [`docs/assurance-case.md`](docs/assurance-case.md).
 
 ## Secrets
 
@@ -51,11 +51,10 @@ These are the credentials the repository's automation uses. A credential lives o
 | Secret | Scope | Reaches | Expiry |
 | --- | --- | --- | --- |
 | `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, read by the token jobs of `release.yml` | A GitHub App, installed in every organization repository, that opens the release pull request. The token it mints lasts an hour | The private key has no expiry date in GitHub and is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The `docs-cloudflare` environment, limited to `main`, read by the deploy job of `docs.yml` | Deploys the static docs site | The token is issued for one year at most (last 2026-12-01, next 2027-12-01). The account id is an identifier |
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, read by `environments.yml` | A GitHub App that deletes stale deployment environments | The private key is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
 | `GITLEAKS_LICENSE` | Organization secret shared with this repository | A free license for the Gitleaks action. It reads nothing in the repository | Annual renewal |
 
-Environment secrets reach only the jobs running on `main`, so `bin/env-secrets.sh set NAME` in `monte3l/.github` writes each App key and the Cloudflare token to the environment of every repository that has one, and no organization secret of those names is shared here. If a secret is exposed, revoke or rotate it first, read what it reaches above, check the workflow runs for use, and write a short private record.
+Environment secrets reach only the jobs running on `main`, so `bin/env-secrets.sh set NAME` in `monte3l/.github` writes each App key to the environment of every repository that has one, and no organization secret of those names is shared here. If a secret is exposed, revoke or rotate it first, read what it reaches above, check the workflow runs for use, and write a short private record.
 
 ## Accepted OpenSSF Scorecard findings
 

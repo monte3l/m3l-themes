@@ -34,7 +34,7 @@ Run any task with `pnpm <script>`.
 | `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order. The contrast and vsix steps come from `bin/lib/verify-steps.packs.json` |
 | `pnpm prepare`                 | Installs the lefthook git hooks                                                                                                                                           |
 
-The docs site has its own check: `node design/source/docs-kit/build.mjs --check`. Every tracked Markdown file must be a docs page or be excluded with a reason in `docs.config.mjs`.
+The repository publishes no docs site. `node bin/check-docs.mjs`, the `docs` step of `pnpm verify`, runs the docs-versus-code parity modules (`bin/doc-parity.mjs`) and checks `design/` against its `SHA256SUMS`.
 
 CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (format, lint, typecheck, build, test and docs), plus the `node-lts-1` and `node-lts-2` lanes that run on the older Node LTS lines, and the `verify` job aggregates them. Run `pnpm verify` before considering any task done, because it reproduces CI locally.
 
