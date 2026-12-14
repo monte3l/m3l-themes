@@ -754,13 +754,17 @@ export const WORKBENCH_COLORS: Readonly<Record<string, WorkbenchColor>> = {
     token: "color.status.danger.border",
     alpha: { light: 0.05, dark: 0.1 },
   },
+  // Transparent on purpose (tracker: M3L-331): the line-number gutter beside a
+  // changed line stays untinted. VS Code paints the gutter and the inline diff's
+  // deleted-line margin zone with these keys, and an unset key falls back to
+  // the tinted diffEditor.*LineBackground, so alpha 0 is the only way to clear it.
   "diffEditorGutter.insertedLineBackground": {
     token: "color.status.success.border",
-    alpha: 0.2,
+    alpha: 0,
   },
   "diffEditorGutter.removedLineBackground": {
     token: "color.status.danger.border",
-    alpha: 0.2,
+    alpha: 0,
   },
   "diffEditorOverview.insertedForeground": "color.status.success.border",
   "diffEditorOverview.removedForeground": "color.status.danger.border",
