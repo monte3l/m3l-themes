@@ -19,19 +19,20 @@ TypeScript, `strict: true`, ESM only (`"type": "module"`), compiled with `tsc`, 
 
 Run any task with `pnpm <script>`.
 
-| Script                         | What it does                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `pnpm build`                   | `tsc -b tsconfig.build.json`, which emits `dist/`                                                |
-| `pnpm typecheck`               | `tsc -b --force` over the tooling project (src and tests)                                        |
-| `pnpm lint`                    | ESLint over the whole repository                                                                 |
-| `pnpm format` / `format:check` | Prettier write or check                                                                          |
-| `pnpm test` / `test:coverage`  | Vitest, with or without the coverage gate                                                        |
-| `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                      |
-| `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                         |
-| `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                         |
-| `pnpm check:contrast`          | Builds, then checks text colours reach 4.5:1 and file icon colours 3:1, in both themes           |
-| `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order |
-| `pnpm prepare`                 | Installs the lefthook git hooks                                                                  |
+| Script                         | What it does                                                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                   | `tsc -b tsconfig.build.json`, then `tz build` (Terrazzo), which together emit `dist/`                                                                                     |
+| `pnpm package:vsix`            | Packages the VS Code extension as a `.vsix` from the built themes, without publishing                                                                                     |
+| `pnpm typecheck`               | `tsc -b --force` over the tooling project (src and tests)                                                                                                                 |
+| `pnpm lint`                    | ESLint over the whole repository                                                                                                                                          |
+| `pnpm format` / `format:check` | Prettier write or check                                                                                                                                                   |
+| `pnpm test` / `test:coverage`  | Vitest, with or without the coverage gate                                                                                                                                 |
+| `pnpm knip`                    | Unused-dependency and unused-export hygiene                                                                                                                               |
+| `pnpm check:exports`           | publint and are-the-types-wrong against a packed tarball                                                                                                                  |
+| `pnpm check:node-version`      | `.node-version` is authoritative, and a hardcoded pin in CI is forbidden                                                                                                  |
+| `pnpm check:contrast`          | Builds, then checks text colours reach 4.5:1 and file icon colours 3:1, in both themes                                                                                    |
+| `pnpm verify`                  | Every gate above plus the `harness` and `toolchain` graders, in `bin/lib/verify-steps.mjs` order. The contrast and vsix steps come from `bin/lib/verify-steps.packs.json` |
+| `pnpm prepare`                 | Installs the lefthook git hooks                                                                                                                                           |
 
 The docs site has its own check: `node design/source/docs-kit/build.mjs --check`. Every tracked Markdown file must be a docs page or be excluded with a reason in `docs.config.mjs`.
 
@@ -46,7 +47,7 @@ CI runs the same steps as six parallel lanes in `.github/workflows/verify.yml` (
 
 ## Architecture & Decisions
 
-The npm package `@monte3l/themes` has no JavaScript entry point. Its public surface is the `exports` map in `package.json`: the two VS Code theme JSON files, which shiki also loads, and `package.json`. `files` ships `dist/themes/vscode` only. `release.yml` packs it in `pack` and stages it on npm in `publish`, and npm's trusted publisher is bound to that file name, so never rename or move it.
+The npm package `@monte3l/themes` has no library entry point. Its public surface is the `exports` map in `package.json` (the two VS Code theme JSON files, which shiki also loads, and `package.json`) and the `m3l-themes` bin (`dist/install/bin.js`), which installs the Ghostty, iTerm2 and Windows Terminal themes. `files` ships `dist/install/*.js` and the `vscode`, `ghostty`, `iterm2` and `windows-terminal` folders under `dist/themes/`. `release.yml` packs it in `pack` and stages it on npm in `publish`, and npm's trusted publisher is bound to that file name, so never rename or move it.
 
 ## Agent Operating Model
 
@@ -69,23 +70,26 @@ Skills, each at `.claude/skills/<name>/SKILL.md`:
 | `finishing-work`                                                         | Post-merge cleanup: branches, refs, work log                 |
 | `typescript-guidance`, `harness-guidance`                                | Live research and refresh sweeps (see Freshness)             |
 | `reviewing-dependabot-prs`, `triaging-scan-alerts`, `watching-pr-checks` | GitHub operations through the `gh` CLI                       |
+| `working-tracker-items`                                                  | Works one Jira `M3L` item from reading to close-out          |
 
 **The guards raise the bar; they are not a proof.** The hook screens `Bash` only for visible writes into `src/` and `tests/`, and an indirect write (a script, `eval`, a formatter, `git rm`) gets past it. A managed deployment or an installed mod can disable the guards without a trace: on a machine you don't control, check `/status` ("Setting sources") and `/plugin`. A call counts as a writer spoke only with both `agent_type` and `agent_id`, so a fork subagent is treated as the hub unless its payload reports a writer `agent_type`. To override deliberately, run the command yourself with the `!` prefix at the Claude Code prompt, or edit the hook's registration in `.claude/settings.json`.
 
-Every registered guard carries `"onFailure": "block"` (Claude Code 2.1.295 or later), so a hook that fails blocks the call, and a missing `node` blocks every `Bash` call until fixed. `.claude/hooks/guard-git-push-signed.mjs` imports `bin/lib/signed-range.mjs`: refresh the two files together. `permissions.deny` blocks reading secrets and editing lock files and `.git/`, but not `grep -r` or a script that opens the file itself. A session in auto, `acceptEdits` or `bypassPermissions` mode overrides a spoke's `permissionMode`, so the hooks, not `permissionMode`, bound a spoke.
+Every registered guard but the two style guards (`guard-js-extension`, `guard-no-commonjs`, which stay fail-open) carries `"onFailure": "block"` (Claude Code 2.1.295 or later), so a hook that fails blocks the call, and a missing `node` blocks every `Bash` call until fixed. `.claude/hooks/guard-git-push-signed.mjs` imports `bin/lib/signed-range.mjs`: refresh the two files together. `permissions.deny` blocks reading secrets and editing lock files and `.git/`, but not `grep -r` or a script that opens the file itself. A session in auto, `acceptEdits` or `bypassPermissions` mode overrides a spoke's `permissionMode`, so the hooks, not `permissionMode`, bound a spoke.
 
-Guard limits, overrides, dispatch sizing and recovery: `.claude/rules/agent-dispatch.md` (auto-loads when editing `.claude/skills/**` or `.claude/agents/**`).
+Dispatch sizing and recovery: `.claude/rules/agent-dispatch.md`. Guard limits and overrides: `.claude/rules/guard-limits.md`. Both auto-load when editing `.claude/skills/**` or `.claude/agents/**`.
 
 ## Coding, errors & tests
 
-Path-scoped rules auto-load on matching files:
+Path-scoped rules auto-load on matching files, and a rule with no `paths` loads in every session:
 
-| Files                                    | Rule                                                         |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| `src/**`                                 | `.claude/rules/src.md`                                       |
-| `**/tests/**`, `**/*.test.ts`            | `.claude/rules/tests.md`                                     |
-| `src/**`, `**/tests/**`                  | `.claude/rules/refactoring.md` (behavior-preserving changes) |
-| `.claude/skills/**`, `.claude/agents/**` | `.claude/rules/agent-dispatch.md`                            |
+| Files                                    | Rule                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| `src/**`                                 | `.claude/rules/src.md`                                                    |
+| `**/tests/**`, `**/*.test.ts`            | `.claude/rules/tests.md`                                                  |
+| `src/**`, `**/tests/**`                  | `.claude/rules/refactoring.md` (behavior-preserving changes)              |
+| `.claude/skills/**`, `.claude/agents/**` | `.claude/rules/agent-dispatch.md`                                         |
+| `.claude/skills/**`, `.claude/agents/**` | `.claude/rules/guard-limits.md`                                           |
+| Every file (no `paths`)                  | `.claude/rules/sandbox-tests.md` (synced from the org, never edited here) |
 
 ## Security
 
@@ -97,7 +101,7 @@ Never log secrets, tokens, or caller data. Validate external input at the public
 
 ## Forbidden Patterns
 
-**Enforced at write time by hooks:** CommonJS constructs (`require`, `module.exports`, `__dirname`, `__filename`), a missing `.js` extension on a relative import, a hand-edit to `dist/` or `coverage/`, a write to the main checkout, a real secret written to disk, an unsigned `git push` when `commit.gpgsign` is on, and a `run_in_background` Bash call stacked with a shell-level detach construct.
+**Enforced at write time by hooks:** CommonJS constructs (`require`, `module.exports`, `__dirname`, `__filename`), a missing `.js` extension on a relative import, a hand-edit to `dist/` or `coverage/`, a write to the main checkout, a real secret written to disk, a `git commit` without `-s` (`require-signoff.sh`), shell syntax that fails under zsh (`guard-shell-portability`), a mutating `Bash` call from a read-only spoke (`guard-readonly-bash`), an unsigned `git push` when `commit.gpgsign` is on, and a `run_in_background` Bash call stacked with a shell-level detach construct.
 
 **No automated guard, so they need conscious care:** no `any` in the public API, never swallow an error silently, no top-level side effects, and never `git push --force`.
 
