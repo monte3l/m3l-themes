@@ -6,7 +6,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17333/badge)](https://www.bestpractices.dev/projects/17333)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17333/baseline)](https://www.bestpractices.dev/projects/17333)
 
-Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place. Docs at [themes.monte3l.com](https://themes.monte3l.com).
+Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place.
 
 ## Install
 
@@ -371,9 +371,9 @@ A test fails while the committed files differ from what the generator writes.
 ## Working on this repo
 
 ```sh
-pnpm install                                    # also installs the git hooks
-pnpm verify                                     # every check CI runs, locally
-node design/source/docs-kit/build.mjs --check   # docs site and its parity checks
+pnpm install               # also installs the git hooks
+pnpm verify                # every check CI runs, locally
+node bin/check-docs.mjs    # README against the code, and the design copy against SHA256SUMS
 ```
 
 See [`CONTRIBUTING.md`](https://github.com/monte3l/.github/blob/main/CONTRIBUTING.md) for the pull request workflow.

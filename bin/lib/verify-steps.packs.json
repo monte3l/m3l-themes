@@ -10,5 +10,11 @@
     "group": "build",
     "name": "Package the VS Code extension",
     "cmd": ["pnpm", "package:vsix"]
+  },
+  {
+    "id": "docs",
+    "group": "lint",
+    "name": "Check docs against code",
+    "cmd": ["node", "bin/check-docs.mjs"]
   }
 ]

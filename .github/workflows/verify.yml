@@ -10,8 +10,8 @@ name: Verify
 # naming one of the fixed groups in bin/lib/verify-steps.mjs. That is the whole
 # parity guarantee: the local `lefthook.yml` pre-push lanes and every job here
 # read the same step list by group, so a step can never run in one place and
-# not the other. The `docs` lane runs the docs kit's check, which needs no
-# install. Add every lane to the `needs` list of `verify`, the only place
+# not the other. The docs-versus-code check (bin/check-docs.mjs) is a step of
+# the `lint` group, so it has no lane of its own (tracker: M3L-298). Add every lane to the `needs` list of `verify`, the only place
 # lanes are enumerated.
 #
 # The DCO check is not a lane here: it comes from the `dco` template, whose
@@ -123,27 +123,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node bin/verify.mjs --group test
 
-  # Every tracked Markdown file must be a docs page or be excluded with a
-  # reason (docs.config.mjs), or this check fails.
-  docs:
-    name: Docs check
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      # The highlighter (bin/docs-highlight.mjs) needs shiki and the theme
-      # files that `pnpm build` writes (tracker: M3L-214).
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: node design/source/docs-kit/build.mjs --check
-
   # The Node Maintenance lines, one job each and never a matrix. `lts/-1` is
   # Node 24 and `lts/-2` is Node 22 (end of life 2027-04-30; delete its lane,
   # drop it from `needs` and raise `engines` to `>=24` then). They run the whole
@@ -189,7 +168,7 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
-    needs: [format, lint, typecheck, build, test, docs, node-lts-1, node-lts-2]
+    needs: [format, lint, typecheck, build, test, node-lts-1, node-lts-2]
     if: always()
     timeout-minutes: 5
     steps:

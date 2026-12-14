@@ -8,9 +8,9 @@
 //   exported constant of that name in that file,
 // - each theme file the package exports against the README.
 //
-// The docs kit runs this as a parity module (docs.config.mjs `parity`), so
-// `node design/source/docs-kit/build.mjs --check` covers it. Standalone:
-// `node bin/doc-parity.mjs` prints ok or the drift and exits 1.
+// bin/check-docs.mjs runs this as a parity module, as a step of `pnpm verify`
+// (tracker: M3L-298). Standalone: `node bin/doc-parity.mjs` prints ok or the
+// drift and exits 1.
 // tracker: M3L-228
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
