@@ -21,6 +21,15 @@ describe("WORKBENCH_COLORS", () => {
 
     expect({ missing, extra }).toEqual({ missing: [], extra: [] });
   });
+
+  it("leaves the diff gutter untinted beside changed lines", () => {
+    for (const key of [
+      "diffEditorGutter.insertedLineBackground",
+      "diffEditorGutter.removedLineBackground",
+    ]) {
+      expect(WORKBENCH_COLORS[key], key).toMatchObject({ alpha: 0 });
+    }
+  });
 });
 
 describe("TEXT_PAIRS", () => {
