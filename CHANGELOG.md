@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/monte3l/m3l-themes/compare/v1.1.1...v1.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **vscode:** point the extension homepage at the GitHub repository ([#98](https://github.com/monte3l/m3l-themes/issues/98)) ([e95c194](https://github.com/monte3l/m3l-themes/commit/e95c194643f29c1dffd2baf8bf1824b860d276ac))
+
 ## [1.1.1](https://github.com/monte3l/m3l-themes/compare/v1.1.0...v1.1.1) (2026-12-14)
 
 
