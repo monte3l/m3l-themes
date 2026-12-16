@@ -32,4 +32,4 @@ Copy the m3l-design tokens by release tag, resolve them once through the DTCG re
 
 ## Open questions
 
-- **Is the publisher name `monte3l` free?** Settled when the publisher is created on the Marketplace.
+None. The publisher name `monte3l` is settled: the extension is on the Marketplace and on Open VSX.
