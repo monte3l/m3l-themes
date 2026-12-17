@@ -50,11 +50,21 @@ These are the credentials the repository's automation uses. A credential lives o
 
 | Secret | Scope | Reaches | Expiry |
 | --- | --- | --- | --- |
-| `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, read by the token jobs of `release.yml` | A GitHub App, installed in every organization repository, that opens the release pull request. The token it mints lasts an hour | The private key has no expiry date in GitHub and is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
+| `RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY` | The `release` environment, limited to `main`, read by the jobs of the two shared release workflows that `release.yml` calls, which run in that environment | Client ID and private key of the `monte3l-release` GitHub App, installed in every organization repository. It opens the release pull request, tags the released commit, creates the draft release and publishes it. Each job mints its own token, which lasts an hour and is limited to this repository. The prepare token has `contents: write`, `pull-requests: write` and `workflows: write`. The publish token has `contents: write` and `workflows: write`, and is made just before the publish step. `workflows: write` is there because GitHub refuses to create or publish a release without it when a workflow file changed on `main` after the released commit, and `GITHUB_TOKEN` cannot have it | The private key has no expiry date in GitHub and is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, read by `environments.yml` | A GitHub App that deletes stale deployment environments | The private key is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
 | `GITLEAKS_LICENSE` | Organization secret shared with this repository | A free license for the Gitleaks action. It reads nothing in the repository | Annual renewal |
 
 Environment secrets reach only the jobs running on `main`, so `bin/env-secrets.sh set NAME` in `monte3l/.github` writes each App key to the environment of every repository that has one, and no organization secret of those names is shared here. If a secret is exposed, revoke or rotate it first, read what it reaches above, check the workflow runs for use, and write a short private record.
+
+## Verifying releases
+
+Each release is built by `release.yml` from its tagged commit, and its npm tarball and `.vsix` file carry build provenance. Check a downloaded file with the GitHub CLI:
+
+```bash
+gh attestation verify <file> --repo monte3l/m3l-themes
+```
+
+A passing check shows the file was produced by a workflow of this repository. The commit in the provenance is the one the workflow run started from. It can be earlier or later than the tagged commit, because a run can wait for an approval or pick up an older release. The file is built from the tagged commit either way, so compare or rebuild from the tag.
 
 ## Accepted OpenSSF Scorecard findings
 
