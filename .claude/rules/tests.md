@@ -15,7 +15,7 @@ the same in every monte3l repository (tracker: M3L-168). How this repository mee
 
 | Rule                             | Here                                                                                                                                                                    |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No signing in a fixture commit   | No test commits to git today, so the rule applies only to a new test that does                                                                                          |
+| No signing in a fixture commit   | `tests/release-workflow.test.ts` commits in a temporary repository and passes the flag                                                                                  |
 | Temporary files under `$TMPDIR`  | A test makes its temporary directory with `mkdtemp(path.join(tmpdir(), "m3l-name-"))`, because `os.tmpdir()` reads `$TMPDIR`. Never a fixed path such as `/tmp/fixture` |
 | Proxy variable only where needed | No test reaches the network today, so the rule applies only to a new test that does                                                                                     |
 

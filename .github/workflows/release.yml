@@ -14,8 +14,10 @@ name: Release
 # Adopting:
 #   1. Copy a starter from blueprint/files/release-please/ to
 #      `release-please-config.json` and `.release-please-manifest.json`.
-#   2. The organization secrets RELEASE_APP_CLIENT_ID and
-#      RELEASE_APP_PRIVATE_KEY must be shared with this repository.
+#   2. This repository needs a `release` environment, limited to `main`, that
+#      holds the secrets RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY.
+#      Every job of the two shared workflows runs in it, so each one waits for
+#      an approval when the environment has required reviewers.
 #   3. Set `notify` to the repositories that consume this one's releases
 #      (for example `["m3l-plugins"]`), or leave it empty.
 #
@@ -55,7 +57,7 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: read
-    uses: monte3l/.github/.github/workflows/release-prepare.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
+    uses: monte3l/.github/.github/workflows/release-prepare.yml@07b3dcd5df863a03cf3fa88604423b64dd9d2307 # release-baseline
     secrets:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -73,11 +75,30 @@ jobs:
     permissions:
       contents: read # actions/checkout
     steps:
-      # The commit the release PR merged as, which is also the one the draft's
-      # tag points at.
+      # `main` first, with its history, then the released commit: the one the
+      # release PR merged as, which the draft's tag points at. Not this run's
+      # own, because the run may have waited for an approval, or be a later one
+      # that picks up an older release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+      # No code from the released commit runs before this proves it is on
+      # `main`, so this job never builds unmerged code.
+      - name: Switch to the released commit, which must be on main
+        env:
+          RELEASED_SHA: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
+        run: |
+          if [[ ! "$RELEASED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=No released commit::release-please reported '${RELEASED_SHA}', not a commit."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$RELEASED_SHA" HEAD; then
+            echo "::error title=Released commit is not on main::${RELEASED_SHA} is not in the history of main."
+            exit 1
+          fi
+          git checkout --detach "$RELEASED_SHA"
       # `.node-version` is the single Node pin (`pnpm check:node-version`). No
       # package-manager cache anywhere in this file: a restored cache is an
       # input an attacker can poison, and this file publishes.
@@ -165,8 +186,10 @@ jobs:
       id-token: write # npm trusted publishing (OIDC), provenance and attestations
       attestations: write # actions/attest on the tarball and its SBOM
     steps:
+      # The released commit, which `pack` proved is on `main`.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
           persist-credentials: false
       # The staging script and its pinned libnpmpublish lockfile live in
       # m3l-groundwork and are checked out at a reviewed commit, so there is
@@ -200,13 +223,15 @@ jobs:
         with:
           name: release-assets
           path: release-assets
-      # The attestations name this run's commit, so a tag anywhere else means
-      # the release and the build disagree, and nothing is attested or staged.
+      # The tag is made at the released commit, which is the one `pack` built. A
+      # tag anywhere else means the release and the build disagree, and nothing
+      # is attested or staged. The provenance names the commit this run started
+      # from, which can be earlier or later than the released one.
       - name: Check that the release tag points at the commit that was built
         env:
           REPOSITORY: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag_name }}
-          BUILT_SHA: ${{ github.sha }}
+          BUILT_SHA: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
         run: |
           # An annotated tag lists its peeled commit last; a lightweight tag has
           # one line. Anonymous read: the repository is public.
@@ -289,11 +314,30 @@ jobs:
     permissions:
       contents: read # actions/checkout
     steps:
-      # The commit the release PR merged as, which is also the one the draft's
-      # tag points at.
+      # `main` first, with its history, then the released commit: the one the
+      # release PR merged as, which the draft's tag points at. Not this run's
+      # own, because the run may have waited for an approval, or be a later one
+      # that picks up an older release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+      # No code from the released commit runs before this proves it is on
+      # `main`, so this job never builds unmerged code.
+      - name: Switch to the released commit, which must be on main
+        env:
+          RELEASED_SHA: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
+        run: |
+          if [[ ! "$RELEASED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=No released commit::release-please reported '${RELEASED_SHA}', not a commit."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$RELEASED_SHA" HEAD; then
+            echo "::error title=Released commit is not on main::${RELEASED_SHA} is not in the history of main."
+            exit 1
+          fi
+          git checkout --detach "$RELEASED_SHA"
       # No package-manager cache: a restored cache is an input an attacker can
       # poison, and this file publishes.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -344,13 +388,14 @@ jobs:
         with:
           name: vsix-assets
           path: vsix-assets
-      # The attestation names this run's commit, so a tag anywhere else means
-      # the release and the build disagree, and nothing is attested.
+      # The tag is made at the released commit, which is the one `vsix` built. A
+      # tag anywhere else means the release and the build disagree, and nothing
+      # is attested. The provenance names this run's commit, as in `publish`.
       - name: Check that the release tag points at the commit that was built
         env:
           REPOSITORY: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag_name }}
-          BUILT_SHA: ${{ github.sha }}
+          BUILT_SHA: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
         run: |
           # An annotated tag lists its peeled commit last; a lightweight tag has
           # one line. Anonymous read: the repository is public.
@@ -412,7 +457,8 @@ jobs:
       attestations: read # gh attestation verify
       id-token: write # vsce --oidc and ovsx --trusted-publishing
     steps:
-      # Only the pinned publishing tools are read from the checkout.
+      # Only the pinned publishing tools are read from the checkout, so this
+      # run's own commit is enough. The .vsix comes from the published release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
@@ -463,9 +509,12 @@ jobs:
     if: needs.prepare.outputs.releases_created == 'true'
     permissions:
       contents: write
-    uses: monte3l/.github/.github/workflows/release-publish.yml@c3c408a7a01c45e88b0d839080347bd2ede40e12 # release-baseline
+    uses: monte3l/.github/.github/workflows/release-publish.yml@07b3dcd5df863a03cf3fa88604423b64dd9d2307 # release-baseline
     with:
       tag: ${{ needs.prepare.outputs.tag_name }}
+      # The commit `pack` and `vsix` built from. The shared workflow refuses a
+      # draft whose assets came from any commit but the released one.
+      built-sha: ${{ fromJSON(needs.prepare.outputs.outputs_json).sha }}
       notify: "[]"
     secrets:
       RELEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
