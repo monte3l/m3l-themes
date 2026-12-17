@@ -8,8 +8,11 @@ This covers `m3l-themes`: the generator that turns the m3l-design tokens into th
 
 | Version | Supported |
 | --- | --- |
-| The latest commit on `main` | Yes |
-| Anything else | No |
+| The latest release (1.1.x) | Yes |
+| The latest commit on `main` | Yes, where fixes land first |
+| Earlier releases | No |
+
+A fix ships in a new release, on [GitHub releases](https://github.com/monte3l/m3l-themes/releases), npm (`@monte3l/themes`), the VS Code Marketplace and Open VSX at once. To get it, update to the latest version. An older version is not patched.
 
 Maintained by the monte3l maintainers on a best-effort basis. Fixes follow the response process below, with no further commitment.
 
@@ -32,9 +35,9 @@ Include the affected version, the steps to reproduce and the impact you think it
 
 ## What you can and cannot expect
 
-**What this project guarantees.** Dependency Review, CodeQL and Gitleaks run on every pull request, so a new dependency with a high or critical known vulnerability, a new code-scanning alert of that severity and a committed secret each fail the check.
+**What this project guarantees.** Dependency Review, CodeQL and Gitleaks run on every pull request, so a new dependency with a high or critical known vulnerability, a new code-scanning alert of that severity and a committed secret each fail the check. Every released file is built by `release.yml` from the tagged commit and carries build provenance, and a test fails while a committed theme copy differs from what the generator writes.
 
-**What it does not guarantee.** That every theme file comes from the build, and that text colours meet 4.5:1 contrast. Both are planned (see [`ROADMAP.md`](ROADMAP.md)), and each moves up to a guarantee once CI checks it. Nothing is published yet.
+**What it does not guarantee.** That every text colour meets 4.5:1 contrast. `pnpm check:contrast` checks the pairs the README lists on every pull request, and the rest of the gate is planned (see [`ROADMAP.md`](ROADMAP.md)). It moves up to a guarantee once CI checks all of it.
 
 ## Dependency and code-scanning findings
 
@@ -58,11 +61,23 @@ Environment secrets reach only the jobs running on `main`, so `bin/env-secrets.s
 
 ## Verifying releases
 
-Each release is built by `release.yml` from its tagged commit, and its npm tarball and `.vsix` file carry build provenance. Check a downloaded file with the GitHub CLI:
+Each release is built by `release.yml` from its tagged commit. The workflow signs every file it ships with a [Sigstore](https://www.sigstore.dev/) build provenance attestation, keyless: there is no long-lived signing key to obtain, and the signature is bound to the workflow's identity, `https://github.com/monte3l/m3l-themes/.github/workflows/release.yml@refs/heads/main`. Each GitHub release holds these files:
+
+| File | What it is |
+| --- | --- |
+| `monte3l-themes-<version>.tgz` | The npm package, the same file npm serves |
+| `m3l-themes-<version>.vsix` | The VS Code extension, the same file the Marketplace and Open VSX serve |
+| `<file>.sigstore.json` | The Sigstore bundle of the file's provenance attestation |
+| `monte3l-themes-<version>.tgz.cdx.json` | The CycloneDX SBOM of the npm package, attested against the tarball |
+
+Check a downloaded file with the GitHub CLI. The check fails unless the attestation was signed by this repository's `release.yml` and names the file's SHA-256 digest:
 
 ```bash
-gh attestation verify <file> --repo monte3l/m3l-themes
+gh attestation verify <file> --repo monte3l/m3l-themes \
+  --signer-workflow monte3l/m3l-themes/.github/workflows/release.yml
 ```
+
+To check against the bundle from the release instead of fetching the attestation from GitHub, add `--bundle <file>.sigstore.json`. For the npm package, `npm audit signatures` in a project that installed it checks the registry signature and the provenance attestation npm records. The `.vsix` that reaches the Marketplace and Open VSX is the release asset itself: the publish job downloads it and runs the same `gh attestation verify` before it publishes.
 
 A passing check shows the file was produced by a workflow of this repository. The commit in the provenance is the one the workflow run started from. It can be earlier or later than the tagged commit, because a run can wait for an approval or pick up an older release. The file is built from the tagged commit either way, so compare or rebuild from the tag.
 
