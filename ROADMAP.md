@@ -12,15 +12,11 @@ that stay true until something changes are written here.
 
 ## Now
 
-- **Open VSX.** 1.0.0 is on npm and the VS Code Marketplace. The Open VSX listing follows once the `monte3l` namespace claim clears and the release job is re-run. (tracker: M3L-53)
+Nothing is in progress. Release 1.1.2 is on GitHub releases, npm, the VS Code Marketplace and Open VSX, and the project holds the OpenSSF Best Practices Silver badge.
 
 ## Next 12 months
 
-The numbered items are in the order the project expects to do them. None of them is an issue yet, because nobody has committed to one.
-
-- **Reach the OpenSSF Best Practices passing badge** ([#13](https://github.com/monte3l/m3l-themes/issues/13)). Scorecard's CII-Best-Practices check scores low while the badge is in progress, so its alert stays open and is not dismissed. The badge needs the remaining answers on bestpractices.dev, and its release notes criterion needs a first release. Of the other alerts once open, Code-Review clears as approved pull requests fill the commits it reads, and Maintained is in the accepted findings table in `SECURITY.md`. (tracker: M3L-4)
-
-1. **Contrast gate.** A CI check of the theme colours against `foundations/contrast.md`, with 4.5:1 for text. `pnpm check:contrast` already checks the nine syntax colour roles on every surface and every VS Code workbench text pair, terminal colours included, in both themes, and the text pairs of every terminal and editor port: Ghostty, iTerm2, Windows Terminal, Zed and JetBrains. (tracker: M3L-52)
+Nothing is planned yet. An item appears here once someone commits to it.
 
 ## Known limits
 
@@ -28,9 +24,7 @@ The numbered items are in the order the project expects to do them. None of them
 
 ## Unverified
 
-| Claim                                                                                                                                                                              | Source                                                                                                                                                                                                                                                                                                                                                                                                                           | Date       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| The Marketplace accepts Trusted Publishing from GitHub Actions through `vsce publish --oidc` (4.0.0 or later), after a trusted publishing policy names the repository and workflow | [Microsoft announcement](https://developer.microsoft.com/blog/trusted-publishing-visual-studio-marketplace/) and the [vsce README](https://github.com/microsoft/vscode-vsce#trusted-publishing). The vsce 4.1.1 source matches: `--oidc` supports GitHub Actions only, and `--azure-credential` is a Microsoft Entra ID sign-in, not Trusted Publishing. Not tried here. Open VSX publishing was not looked at (tracker: M3L-43) | 2026-12-08 |
+None. The Marketplace and Open VSX Trusted Publishing claim was confirmed when the release workflow published 1.1.2 to both.
 
 ## What this project will not do
 
