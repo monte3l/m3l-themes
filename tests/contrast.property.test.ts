@@ -29,53 +29,62 @@ function thrownBy(fn: () => unknown): unknown {
   return undefined;
 }
 
+// On fast-check 4, fc.assert returns void for a sync property; on 5 it returns a
+// Promise that rejects on failure. Promise.resolve keeps the await valid on both,
+// and can become a plain await after the bump.
 describe("relativeLuminance properties", () => {
-  it("is finite and within [0, 1] for any six-digit hex", () => {
-    fc.assert(
-      fc.property(mixedCaseHex, (hex) => {
-        const l = relativeLuminance(hex);
-        expect(Number.isFinite(l)).toBe(true);
-        expect(l).toBeGreaterThanOrEqual(0);
-        expect(l).toBeLessThanOrEqual(1);
-      }),
-      RUNS,
-    );
-  });
-
-  it("is case-insensitive", () => {
-    fc.assert(
-      fc.property(hexColour, (hex) => {
-        expect(relativeLuminance(hex.toUpperCase())).toBe(
-          relativeLuminance(hex.toLowerCase()),
-        );
-      }),
-      RUNS,
-    );
-  });
-
-  it("never decreases when one channel is raised and the others stay fixed", () => {
-    fc.assert(
-      fc.property(
-        byte,
-        byte,
-        byte,
-        fc.constantFrom(0, 1, 2),
-        byte,
-        byte,
-        (r, g, b, channel, x, y) => {
-          const withChannel = (value: number): string => {
-            const rgb: [number, number, number] = [r, g, b];
-            rgb[channel] = value;
-            return toHex(...rgb);
-          };
-          const lowHex = withChannel(Math.min(x, y));
-          const highHex = withChannel(Math.max(x, y));
-          expect(relativeLuminance(highHex)).toBeGreaterThanOrEqual(
-            relativeLuminance(lowHex),
-          );
-        },
+  it("is finite and within [0, 1] for any six-digit hex", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(mixedCaseHex, (hex) => {
+          const l = relativeLuminance(hex);
+          expect(Number.isFinite(l)).toBe(true);
+          expect(l).toBeGreaterThanOrEqual(0);
+          expect(l).toBeLessThanOrEqual(1);
+        }),
+        RUNS,
       ),
-      RUNS,
+    );
+  });
+
+  it("is case-insensitive", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(hexColour, (hex) => {
+          expect(relativeLuminance(hex.toUpperCase())).toBe(
+            relativeLuminance(hex.toLowerCase()),
+          );
+        }),
+        RUNS,
+      ),
+    );
+  });
+
+  it("never decreases when one channel is raised and the others stay fixed", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(
+          byte,
+          byte,
+          byte,
+          fc.constantFrom(0, 1, 2),
+          byte,
+          byte,
+          (r, g, b, channel, x, y) => {
+            const withChannel = (value: number): string => {
+              const rgb: [number, number, number] = [r, g, b];
+              rgb[channel] = value;
+              return toHex(...rgb);
+            };
+            const lowHex = withChannel(Math.min(x, y));
+            const highHex = withChannel(Math.max(x, y));
+            expect(relativeLuminance(highHex)).toBeGreaterThanOrEqual(
+              relativeLuminance(lowHex),
+            );
+          },
+        ),
+        RUNS,
+      ),
     );
   });
 
@@ -85,17 +94,19 @@ describe("relativeLuminance properties", () => {
       expect(error).toBeInstanceOf(TypeError);
     }
 
-    it("throws a TypeError for any string that is not a six-digit hex", () => {
-      fc.assert(
-        fc.property(
-          fc.string().filter((s) => !SIX_DIGIT_HEX.test(s)),
-          expectTypeError,
+    it("throws a TypeError for any string that is not a six-digit hex", async () => {
+      await Promise.resolve(
+        fc.assert(
+          fc.property(
+            fc.string().filter((s) => !SIX_DIGIT_HEX.test(s)),
+            expectTypeError,
+          ),
+          RUNS,
         ),
-        RUNS,
       );
     });
 
-    it("throws a TypeError for near-miss hex strings", () => {
+    it("throws a TypeError for near-miss hex strings", async () => {
       const nearMiss = fc.oneof(
         // three-digit shorthand
         fc
@@ -128,49 +139,59 @@ describe("relativeLuminance properties", () => {
         hexColour.map((hex) => ` ${hex}`),
         hexColour.map((hex) => `${hex}\n`),
       );
-      fc.assert(fc.property(nearMiss, expectTypeError), RUNS);
+      await Promise.resolve(
+        fc.assert(fc.property(nearMiss, expectTypeError), RUNS),
+      );
     });
 
-    it("throws a TypeError for any non-string value", () => {
-      fc.assert(
-        fc.property(
-          fc.anything().filter((v) => typeof v !== "string"),
-          expectTypeError,
+    it("throws a TypeError for any non-string value", async () => {
+      await Promise.resolve(
+        fc.assert(
+          fc.property(
+            fc.anything().filter((v) => typeof v !== "string"),
+            expectTypeError,
+          ),
+          RUNS,
         ),
-        RUNS,
       );
     });
   });
 });
 
 describe("contrastRatio properties", () => {
-  it("is finite and within [1, 21]", () => {
-    fc.assert(
-      fc.property(mixedCaseHex, mixedCaseHex, (a, b) => {
-        const ratio = contrastRatio(a, b);
-        expect(Number.isFinite(ratio)).toBe(true);
-        expect(ratio).toBeGreaterThanOrEqual(1 - EPSILON);
-        expect(ratio).toBeLessThanOrEqual(21 + EPSILON);
-      }),
-      RUNS,
+  it("is finite and within [1, 21]", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(mixedCaseHex, mixedCaseHex, (a, b) => {
+          const ratio = contrastRatio(a, b);
+          expect(Number.isFinite(ratio)).toBe(true);
+          expect(ratio).toBeGreaterThanOrEqual(1 - EPSILON);
+          expect(ratio).toBeLessThanOrEqual(21 + EPSILON);
+        }),
+        RUNS,
+      ),
     );
   });
 
-  it("is symmetric", () => {
-    fc.assert(
-      fc.property(hexColour, hexColour, (a, b) => {
-        expect(contrastRatio(a, b)).toBe(contrastRatio(b, a));
-      }),
-      RUNS,
+  it("is symmetric", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(hexColour, hexColour, (a, b) => {
+          expect(contrastRatio(a, b)).toBe(contrastRatio(b, a));
+        }),
+        RUNS,
+      ),
     );
   });
 
-  it("is exactly 1 for a colour against itself", () => {
-    fc.assert(
-      fc.property(hexColour, (a) => {
-        expect(contrastRatio(a, a)).toBe(1);
-      }),
-      RUNS,
+  it("is exactly 1 for a colour against itself", async () => {
+    await Promise.resolve(
+      fc.assert(
+        fc.property(hexColour, (a) => {
+          expect(contrastRatio(a, a)).toBe(1);
+        }),
+        RUNS,
+      ),
     );
   });
 });
