@@ -71,7 +71,8 @@ the first failure, typically the last 50–100 lines before the run aborted.
 
 ### 3 — Map to the pipeline step
 
-`.github/workflows/ci.yml`'s lanes each run `node bin/verify.mjs --group <name>`
+`.github/workflows/verify.yml` is the required `verify` check. Five of its lanes
+each run `node bin/verify.mjs --group <name>`
 (`format`, `lint`, `typecheck`, `build`, `test`); a group runs every step
 in it from `bin/lib/verify-steps.mjs`, and that file's `cmd` field IS the
 local reproduction command. Find the `▶ <step name> (<id>)` line the log
@@ -80,6 +81,24 @@ prints just before the failure, then reproduce with `node bin/verify.mjs
 `▶` line is visible, match the failing job's name to its group and run
 `node bin/verify.mjs --group <name>`. `--step` is for local debugging only
 and never appears in a workflow file.
+
+Two more lanes, `Verify (Node 24, previous LTS)` and `Verify (Node 22,
+Maintenance LTS)`, run the whole `pnpm verify` on those versions. If only one of
+them is red, reproduce the step on that Node version. The `verify` job itself
+only reports that a lane failed, so read the lane.
+
+The other checks are separate workflows. The `main` ruleset requires the first
+five:
+
+| Check                  | Reproduce or read                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `DCO sign-off`         | `git log --no-merges --format='%h %(trailers:key=Signed-off-by,valueonly)' origin/main..HEAD`                                        |
+| `Commit lint`          | Compare the PR title and each commit subject with the `pattern` in `commit-lint.yml`                                                 |
+| `Dependency Review`    | No local command. Read the log, and the allowed licences and exemptions in `.github/dependency-review-config.yml`                    |
+| `Gitleaks`             | No local command. Read the log for the file and the commit. A real secret is reported to the user at once, never in a public comment |
+| CodeQL                 | No local command. Read the alert, for example with `/triaging-scan-alerts`                                                           |
+| `REUSE`, `ScanCode`    | Not required. Read the log                                                                                                           |
+| `actionlint`, `zizmor` | Not required, and run only when `.github/workflows/**` changes. Read the log                                                         |
 
 ### 4 — Report the diagnosis
 

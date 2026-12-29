@@ -102,8 +102,8 @@ when every lane does.
 ## Agent Operating Model
 
 **Hub-and-spoke**: the hub plans and dispatches to spokes, and never writes `src/` or test code
-itself. This is enforced by `.claude/hooks/guard-hub-src-writes.mjs` and `disallowedTools: Agent` on
-every spoke. For a piece of work with a clear contract:
+itself: `.claude/hooks/guard-hub-src-writes.mjs` blocks it. `disallowedTools: Agent` on every spoke
+only stops a spoke from starting agents of its own. For a piece of work with a clear contract:
 
 1. `test-author` writes failing tests from the contract (RED phase) and confirms they fail for the
    right reason.

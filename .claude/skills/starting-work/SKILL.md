@@ -7,8 +7,8 @@ description: >-
   request to change behavior, even when the change is unnamed or you have not
   seen the code yet. Inspects git state, recommends a worktree off a freshly
   fetched origin/main with a branch (feat/fix/chore <slug>) and push target,
-  and decides whether a PR is required, all confirmed before any write. Skip
-  for research and questions that change nothing.
+  confirmed before any write, and says that the change lands through a PR.
+  Skip for research and questions that change nothing.
 allowed-tools: Bash(git status --porcelain) Bash(git rev-parse --abbrev-ref HEAD) Bash(git rev-parse --git-path hooks) Bash(node --version)
 ---
 
@@ -66,11 +66,11 @@ this project (no `.node-version`, no `lefthook.yml`).
 ### 2 — Infer the change scope
 
 From the task in front of you, work out **which paths will be edited** and
-whether any are _guarded_ (under `src/**` or `tests/**`). This drives the PR
-decision. Every change is made in a worktree, because the main checkout
-blocks all edits. A docs-only or `.claude/`-only change touches no guarded
-path, so a PR may be optional; a change under `src/` or `tests/` always needs
-a PR.
+whether any are _guarded_ (under `src/**` or `tests/**`). A guarded path goes
+through the writer spokes in `CLAUDE.md`'s Agent Operating Model. Every change
+is made in a worktree, because the main checkout blocks all edits, and every
+change needs a PR, docs-only and `.claude/`-only ones included, because the
+`main` ruleset accepts nothing else.
 
 ### 3 — Recommend each decision
 
@@ -80,15 +80,14 @@ a PR.
   If the session is already in a worktree on a suitable branch, recommend
   **staying** in it. Never recommend editing in the main checkout, or `main`
   or a detached-on-`main` HEAD.
-- **PR required?** — **yes** whenever a guarded path is in scope: land via
-  PR, never a direct commit to `main`. For docs/config-only changes, note
-  that a PR is optional but still recommended.
+- **PR required?** — always **yes**: the `main` ruleset requires a pull request
+  for every change, so state it instead of asking.
 - **Push target** — `origin <the recommended branch>`. Never `origin main`.
 
 ### 4 — Confirm with the user (blocking)
 
-Ask every decision that applies in **one** `AskUserQuestion` call — branch,
-PR-required, and push target — one question per decision, with your inferred
+Ask every decision that applies in **one** `AskUserQuestion` call — branch and
+push target — one question per decision, with your inferred
 recommendation listed **first** and labelled "(Recommended)". For the
 branch, offer the inferred `feat/<slug>` plus an "Other" path for a custom
 slug. Make it explicit in your framing that **nothing is written and no
@@ -125,6 +124,6 @@ base over multiple sessions.
 
 ### 6 — Hand back
 
-Report a one-line summary of the confirmed decisions — branch, PR
-(yes/no), push target — so the calling skill or the user proceeds with the
+Report a one-line summary of the confirmed decisions — branch and
+push target, landing through a PR — so the calling skill or the user proceeds with the
 context recorded.
