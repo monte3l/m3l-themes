@@ -19,7 +19,7 @@
     "theme",
     "monte3l"
   ],
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=22.13"
   },
