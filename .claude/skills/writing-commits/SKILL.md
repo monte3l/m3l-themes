@@ -35,10 +35,11 @@ reviewer who wasn't in the room.
 ```bash
 git diff --staged          # the files about to be committed
 git diff                   # unstaged context (reference only)
-git log main..HEAD --oneline  # commits already on this branch
+git log origin/main..HEAD --oneline  # commits already on this branch
 ```
 
-Read all three outputs before drafting anything. The staged diff is the
+Compare with `origin/main`, not `main`: in a worktree the local `main` is often
+behind. Read all three outputs before drafting anything. The staged diff is the
 source of truth; the log prevents duplicate subjects when multiple commits
 are planned.
 
@@ -107,9 +108,8 @@ Co-Authored-By: <exact model name from your environment> <noreply@anthropic.com>
 ```
 
 **Co-Authored-By footer**: include whenever Claude authored or substantially
-assisted the commit. Use the exact model name from the environment (e.g.,
-`Claude Sonnet 5.5`, `Claude Opus 5.5`) — never copy a model name from an example
-or template. The trailer is a provenance marker, not a legal authorship
+assisted the commit. Use the exact name your environment gives, and put it in
+place of the `<exact model name>` placeholder in the examples below. The trailer is a provenance marker, not a legal authorship
 claim.
 
 **Never add a `Claude-Session:` line or any other `Claude-*` trailer**, even
@@ -124,7 +124,7 @@ naming the removed/renamed symbol and describing the migration path.
 ## Step 6 — Run the commit
 
 ```bash
-git commit -m "$(cat <<'EOF'
+git commit -s -m "$(cat <<'EOF'
 <type>: <subject>
 
 <body — omit blank line + body if not needed>
@@ -175,7 +175,7 @@ EventEmitter<TEventMap> to the public entry point.
 
 Three new named exports; no existing export changed.
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Co-Authored-By: <exact model name> <noreply@anthropic.com>
 ```
 
 ---
@@ -227,7 +227,7 @@ the durable fixes so later modules don't re-hit them.
 
 No src/, test, or exports-map changes; zero semver impact.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: <exact model name> <noreply@anthropic.com>
 ```
 
 ---
@@ -256,5 +256,5 @@ output/ holds run archives, not raw output; the old name was misleading.
 
 BREAKING CHANGE: Paths.outputDir removed; use archiveDir instead.
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Co-Authored-By: <exact model name> <noreply@anthropic.com>
 ```

@@ -2,8 +2,8 @@
 name: creating-prs
 description: >-
   Verify quality gates, push the branch, open a PR with a Conventional Commit
-  title and body from commit history, then decide and execute its merge
-  path. Use for /creating-prs, "open a PR", "create a pull request", "ship
+  title and body from commit history, then report its merge path and ask
+  before turning on auto-merge. Use for /creating-prs, "open a PR", "create a pull request", "ship
   this for review", "get this merged", or after finishing a fix. Requires gh
   CLI auth.
 allowed-tools: Bash(git status --porcelain) Bash(git fetch origin) Bash(git log origin/main..HEAD --oneline) Bash(gh pr view *)
@@ -12,7 +12,7 @@ allowed-tools: Bash(git status --porcelain) Bash(git fetch origin) Bash(git log 
 # creating-prs
 
 Takes a branch with committed work from "ready" to "opened, gated, and
-merged (or left for human review)". Assumes `starting-work` already put you
+waiting for the user's merge decision". Assumes `starting-work` already put you
 on the right branch.
 
 ## Steps
@@ -28,10 +28,13 @@ commit on this branch.
 
 ```bash
 git fetch origin
-git rebase origin/main
+git rebase origin/main                    # only if the branch was never pushed
+git merge --signoff --no-edit origin/main # if it was already pushed
 ```
 
-A branch that has drifted from `main` over a long session risks a conflict
+A pushed branch is merged, not rebased, because a rebase would need a
+force-push and this repository never force-pushes. The merge queue squashes the
+branch, so the merge commit does not reach `main`. A branch that has drifted from `main` over a long session risks a conflict
 surfacing at merge time instead of now, when it's cheaper to resolve.
 
 ### 3 — Run the full quality gate
@@ -40,9 +43,15 @@ surfacing at merge time instead of now, when it's cheaper to resolve.
 pnpm verify
 ```
 
-This is the one command that reproduces what CI runs. Fix everything it
-reports before pushing — a red `pnpm verify` becomes a red CI run and a
-round-trip that costs more than fixing it now.
+This reproduces the lanes behind the required `verify` check, on one Node
+version. Fix everything it reports before pushing — a red `pnpm verify` becomes
+a red CI run and a round-trip that costs more than fixing it now.
+
+The rest of what the `main` ruleset requires runs only in CI: the same steps on
+Node 24 and 22, `DCO sign-off`, `Commit lint` (the PR title and every commit
+subject), `Dependency Review`, `Gitleaks` and the CodeQL results. Check the
+sign-offs yourself before pushing:
+`git log --no-merges --format='%h %(trailers:key=Signed-off-by,valueonly)' origin/main..HEAD`.
 
 ### 4 — Pre-push review (optional but recommended)
 
@@ -57,9 +66,9 @@ it after a human reviewer has already looked.
 git push -u origin <branch>
 ```
 
-Never `git push --force` a shared branch — if history was rewritten
-(a rebase), use `--force-with-lease` and only when you're certain no one
-else has pushed to this branch.
+Never force-push, with `--force` or `--force-with-lease`. If the push is
+rejected because the remote branch has commits you lack, fetch and merge them,
+then push again.
 
 ### 6 — Gather commits since `main`
 
@@ -111,19 +120,23 @@ gh pr view --json mergeable,mergeStateStatus
 ```
 
 If `mergeable: "CONFLICTING"`, resolve the conflict before proceeding to the
-next step — don't arm auto-merge on a PR that can't merge.
+next step — don't offer auto-merge on a PR that can't merge.
 
-### 11 — Decide the merge path
+### 11 — Report the merge path
 
-- **CI is required and passing, and the change is low-risk** (docs, a
-  mechanical chore, a well-reviewed small fix): arm auto-merge
-  (`gh pr merge --auto --squash`) and move on — `finishing-work` picks up
-  once it actually merges.
+A merge is the user's decision, and so is turning on auto-merge, because it
+merges without another question. Asking for a PR is not approval to merge it.
+
+- **The change is low-risk** (docs, a mechanical chore, a well-reviewed small
+  fix) and CI is passing or still running: report the PR URL and ask whether to
+  turn on auto-merge (`gh pr merge --auto --squash`). Run it only after an
+  explicit yes for this PR. `finishing-work` picks up once it actually merges.
 - **The change is substantive** (a new public symbol, a behavior change, a
   breaking change): leave the PR open for human review. Report the PR URL
   and stop here.
-- **CI is still running and the change is low-risk**: arm auto-merge anyway
-  — it fires the moment checks pass, no need to poll.
+- **Either way**, the `main` ruleset also needs every review thread resolved and
+  one approval from someone other than the author of the last push, so
+  auto-merge waits for that too. Say so in your report.
 
 ## Notes
 

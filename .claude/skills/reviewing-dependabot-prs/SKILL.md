@@ -20,14 +20,34 @@ always held for a human look, checks or no checks.
 
 **Write and Edit are unavailable while this skill is active** (its `disallowed-tools`): it acts only through `gh`. A code fix for a failing update belongs in a fresh request or a spoke, not in this run.
 
+## What already merges by itself
+
+`.github/workflows/dependabot-automerge.yml` calls the organization's shared
+workflow on every Dependabot PR. When every commit is Dependabot's own and
+verified, and the largest bump in the PR is minor or patch, it approves the PR
+and turns on auto-merge, and GitHub merges it once the required checks pass. The
+weekly `minor-and-patch` group is one of these. A major or unknown update gets
+the `major-update` label and waits for a person.
+
+So an open Dependabot PR is one of three things, and only the last two need
+this skill:
+
+| State                                                | What to do                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| Auto-merge on, checks pending or in the merge queue  | Report it as **automatic**. Nothing to confirm                 |
+| Auto-merge on, a check red or a conflict             | **hold**, and name the failing check: it will not merge itself |
+| Auto-merge off (`major-update`, or a foreign commit) | Classify it with the steps below                               |
+
 ## Steps
 
 ### 1 — List every open Dependabot PR
 
 ```bash
 gh pr list --search "author:app/dependabot" --state open --limit 100 --json \
-  number,title,headRefName,isDraft,mergeable,statusCheckRollup
+  number,title,headRefName,isDraft,mergeable,statusCheckRollup,labels,autoMergeRequest
 ```
+
+`autoMergeRequest` is `null` when auto-merge is off.
 
 `--limit 100` avoids `gh pr list`'s 30-result default silently truncating a
 large backlog. If this returns nothing, report that there is nothing to
@@ -48,8 +68,10 @@ compare them as semver:
   segment as breaking, so `0.3.0 -> 0.4.0` is major, not minor). A major
   bump is a breaking-change risk by definition, regardless of check status.
 - **minor**/**patch**: lower risk, but still gated on checks (next step).
-- **unparseable** (a non-semver ecosystem, a grouped-update PR covering
-  several packages, or a title that doesn't match the pattern even with the
+- **grouped** (`Bump the minor-and-patch group ...`): **minor/patch**, because
+  `dependabot.yml` puts only those updates in the group. A grouped PR with the
+  `major-update` label, or from any other group, is **unknown**.
+- **unparseable** (a non-semver ecosystem, or a title that doesn't match the pattern even with the
   prefix/case allowance above): mark it **unknown** and never guess a risk
   level for it -- always propose _hold_ for a human look, and say why
   parsing failed.
@@ -77,6 +99,11 @@ merge regardless of bump level or check status. A draft PR (`isDraft:
 true`) is never proposed for merge either.
 
 ### 4 — Propose an action per PR
+
+A PR that is **automatic** (auto-merge on, not red, not conflicting) keeps that
+label. The table is for the rest. A minor or patch PR with auto-merge off was
+held by the workflow for a reason, often a commit that is not Dependabot's: read
+its `Dependabot auto-merge` run and say why before proposing a merge.
 
 | Bump level          | Checks    | Mergeable        | Draft | Proposal                                              |
 | ------------------- | --------- | ---------------- | ----- | ----------------------------------------------------- |
