@@ -21,7 +21,7 @@ import {
   codeSpans,
   section,
   tableColumn,
-} from "../design/source/docs-kit/lib/parity.mjs";
+} from "./lib/parity.mjs";
 
 const read = (root, path) => readFileSync(join(root, path), "utf8");
 
