@@ -25,7 +25,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { shaSumsProblems } from "../design/source/docs-kit/lib/checks.mjs";
+import { shaSumsProblems } from "./lib/sha-sums.mjs";
 
 /** The parity modules, in the order they print. */
 export const PARITY = ["bin/doc-parity.mjs"];
