@@ -6,7 +6,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17333/badge)](https://www.bestpractices.dev/projects/17333)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17333/baseline)](https://www.bestpractices.dev/projects/17333)
 
-Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and the code blocks on the monte3l sites. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place.
+Themes that carry the monte3l look into the tools you read and write code in: VS Code, terminals, other editors and shiki code blocks. They are generated from the [m3l-design](https://design.monte3l.com) tokens, so a colour changes in one place.
 
 ## Install
 
@@ -24,7 +24,7 @@ Every release also attaches the attested `.vsix` file to its [GitHub release](ht
 
 - **VS Code users** who want a light and dark theme that matches monte3l.
 - **Terminal and editor users** who want the same palette in Ghostty, iTerm2, Windows Terminal, Zed or JetBrains.
-- **Site maintainers** who want the same theme for shiki code blocks on the `*.monte3l.com` sites.
+- **Site maintainers** who want the same theme for the shiki code blocks on their site.
 - **m3l-design maintainers** who want to see the tokens compiled to real targets, with a contrast check on text colours.
 
 ## Requirements
@@ -138,7 +138,7 @@ Then run `pnpm check:contrast`. Fix a failing pair by choosing another token in 
 
 ## Shiki theme
 
-The npm package `@monte3l/themes` ships the light and dark VS Code theme files and nothing else. Shiki loads a VS Code theme as it is, so the code blocks on the `*.monte3l.com` sites get the same colours as the editor, with no second colour mapping. Shiki reads the TextMate scopes and the editor background and foreground, and ignores semantic tokens.
+The npm package `@monte3l/themes` ships the light and dark VS Code theme files, next to the terminal themes and their [install command](#install-a-terminal-theme-with-one-command). Shiki loads a VS Code theme as it is, so the code blocks on a site get the same colours as the editor, with no second colour mapping. Shiki reads the TextMate scopes and the editor background and foreground, and ignores semantic tokens.
 
 ```sh
 pnpm add -D @monte3l/themes shiki

@@ -23,7 +23,7 @@ Before m3l-themes, nothing carried the m3l-design tokens into editors, terminals
 
 - **VS Code users** who want a light and dark theme that matches monte3l.
 - **Terminal and editor users** who want the same palette in Ghostty, iTerm2, Windows Terminal, Zed or JetBrains.
-- **Site maintainers** who use the same theme for shiki code blocks on the `*.monte3l.com` sites.
+- **Site maintainers** who want the same theme for the shiki code blocks on their site.
 - **m3l-design maintainers** who see the tokens compiled to real targets.
 
 ## Approach
