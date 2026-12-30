@@ -30,8 +30,8 @@ name: Release
 # stops the whole run at startup.
 #
 # The two App secrets are passed by name, never `secrets: inherit`: inheriting
-# would hand the shared workflows every secret this repository can read (a docs
-# site holds a Cloudflare token), and a later change to them could use it.
+# would hand the shared workflows every secret this repository can read, and a
+# later change to them could use it.
 #
 # A package published to npm registers THIS file's name (`release.yml`) as its
 # trusted publisher: npm checks the calling workflow, not the shared one.
@@ -113,8 +113,8 @@ jobs:
       # The whole gate, the same steps verify.yml spreads across its lanes,
       # before a tarball exists.
       - run: pnpm verify
-      # The package ships only the VS Code theme JSON (`files` in
-      # package.json), which shiki loads as is.
+      # The package ships the VS Code theme JSON, which shiki loads as is, the
+      # terminal themes and the install command (`files` in package.json).
       - name: Pack the package
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
@@ -255,8 +255,9 @@ jobs:
           # One literal path: unlike `subject-path`, `sbom-path` takes no glob.
           sbom-path: release-assets/monte3l-themes-${{ needs.prepare.outputs.version }}.tgz.cdx.json
       # The assets go on the draft BEFORE it is published, because an immutable
-      # release locks them at publish. The Sigstore bundle is an asset because
-      # OpenSSF Scorecard's Signed-Releases check only reads release assets.
+      # release locks them at publish. The Sigstore bundle is an asset so that a
+      # download can be checked with `gh attestation verify --bundle`, without
+      # fetching the attestation from GitHub (SECURITY.md).
       - name: Attach the attested assets to the draft and read them back
         env:
           GH_TOKEN: ${{ github.token }}
