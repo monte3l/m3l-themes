@@ -95,7 +95,7 @@ five:
 | `DCO sign-off`         | `git log --no-merges --format='%h %(trailers:key=Signed-off-by,valueonly)' origin/main..HEAD`                                        |
 | `Commit lint`          | Compare the PR title and each commit subject with the `pattern` in `commit-lint.yml`                                                 |
 | `Dependency Review`    | No local command. Read the log, and the allowed licences and exemptions in `.github/dependency-review-config.yml`                    |
-| `Gitleaks`             | No local command. Read the log for the file and the commit. A real secret is reported to the user at once, never in a public comment |
+| `Secret scan`          | No local command. Read the log for the file and the commit. A real secret is reported to the user at once, never in a public comment |
 | CodeQL                 | No local command. Read the alert, for example with `/triaging-scan-alerts`                                                           |
 | `REUSE`, `ScanCode`    | Not required. Read the log                                                                                                           |
 | `actionlint`, `zizmor` | Not required, and run only when `.github/workflows/**` changes. Read the log                                                         |
