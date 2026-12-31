@@ -49,7 +49,7 @@ a red CI run and a round-trip that costs more than fixing it now.
 
 The rest of what the `main` ruleset requires runs only in CI: the same steps on
 Node 24 and 22, `DCO sign-off`, `Commit lint` (the PR title and every commit
-subject), `Dependency Review`, `Gitleaks` and the CodeQL results. Check the
+subject), `Dependency Review`, `Secret scan` and the CodeQL results. Check the
 sign-offs yourself before pushing:
 `git log --no-merges --format='%h %(trailers:key=Signed-off-by,valueonly)' origin/main..HEAD`.
 

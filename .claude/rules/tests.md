@@ -100,7 +100,7 @@ throw "a string";
 ```
 
 - **Assemble a secret-shaped fixture at runtime, never as a single source
-  literal**, because `gitleaks.yml` scans the source text — concatenate two
+  literal**, because `secret-scan.yml` scans the source text — concatenate two
   substrings instead of writing the shape whole.
 
 ### Test-tooling gotchas
