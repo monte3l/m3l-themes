@@ -49,7 +49,7 @@ A dependency is selected in an issue before the pull request: by whether the pro
 
 ## Secrets
 
-These are the stored credentials the repository's automation uses, and one it no longer uses, `GITLEAKS_LICENSE`, which is listed until it is deleted. A credential lives only in GitHub's secret store, never in a file, a log, an issue or a message. A workflow gets one only by name, and never through `secrets: inherit`: through `env:` or `with:` on the one step that needs it, or through `secrets:` on the job that calls a shared workflow. Only the two organization owners can create, replace or delete one.
+These are the stored credentials the repository's automation uses. A credential lives only in GitHub's secret store, never in a file, a log, an issue or a message. A workflow gets one only by name, and never through `secrets: inherit`: through `env:` or `with:` on the one step that needs it, or through `secrets:` on the job that calls a shared workflow. Only the two organization owners can create, replace or delete one.
 
 | Secret | Scope | Reaches | Expiry |
 | --- | --- | --- | --- |
@@ -57,7 +57,6 @@ These are the stored credentials the repository's automation uses, and one it no
 | `JANITOR_APP_CLIENT_ID`, `JANITOR_APP_PRIVATE_KEY` | The `env-janitor` environment, limited to `main`, read by `environments.yml` | A GitHub App that deletes stale deployment environments | The private key is rotated by hand every year (last 2026-12-01, next 2027-12-01). The client id is an identifier |
 | `DEPENDABOT_APP_CLIENT_ID`, `DEPENDABOT_APP_PRIVATE_KEY` | Organization Dependabot secrets, which only a run that Dependabot starts can read. `dependabot-automerge.yml` passes them to the shared `dependabot-merge.yml` in `monte3l/.github` | A GitHub App that approves a patch or minor Dependabot update and turns on auto-merge. The token it mints is limited to this repository with `contents: write`, `pull-requests: write` and `workflows: write`, and lasts an hour | The private key has no expiry date in GitHub and is rotated by hand. The client id is an identifier |
 | `SLACK_ALERTS_WEBHOOK_URL` | The `slack-alerts` environment, limited to `main`, read by `failure-notice.yml` | An incoming webhook that posts one line to a Slack channel when a workflow run on `main` fails or times out. It reads nothing | No expiry date |
-| `GITLEAKS_LICENSE` | Organization secret still shared with this repository. No workflow here reads it since Betterleaks became the only scanner (tracker: M3L-285) | The license key of a scanner this repository no longer runs. It reads nothing in the repository | Deleted, not renewed. It exists until the organization deletes it |
 
 Environment secrets reach only the jobs running on `main`, so `bin/env-secrets.sh set NAME` in `monte3l/.github` writes the release and janitor App keys to the environment of every repository that has one, and no organization secret of those names is shared here. An owner stores the Dependabot App's key in the organization's Dependabot secrets, which that script does not write. If a secret is exposed, revoke or rotate it first, read what it reaches above, check the workflow runs for use, and write a short private record.
 
