@@ -17,7 +17,11 @@ updates:
       - dependencies
     # Patch and minor updates arrive as one pull request per entry each week,
     # which the dependabot-automerge workflow approves and merges. A major update
-    # stays a pull request of its own and waits for a person.
+    # stays a pull request of its own and waits for a person. An update to a
+    # sensitive tool or folder also waits for a person, whatever its size, and
+    # holds the whole pull request it arrives in. Here that means vsce, ovsx and
+    # everything in tools/publish-vscode. The lists are under "Dependabot
+    # auto-merge" in monte3l/.github blueprint/README.md.
     groups:
       minor-and-patch:
         update-types: [minor, patch]

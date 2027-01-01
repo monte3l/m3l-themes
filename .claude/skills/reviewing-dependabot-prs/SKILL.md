@@ -26,8 +26,11 @@ always held for a human look, checks or no checks.
 workflow on every Dependabot PR. When every commit is Dependabot's own and
 verified, and the largest bump in the PR is minor or patch, it approves the PR
 and turns on auto-merge, and GitHub merges it once the required checks pass. The
-weekly `minor-and-patch` group is one of these. A major or unknown update gets
-the `major-update` label and waits for a person.
+weekly `minor-and-patch` group is one of these, unless it includes a sensitive
+tool. A major or unknown update gets the `major-update` label and waits for a
+person. An update to a sensitive tool or folder (here vsce, ovsx and
+`tools/publish-vscode`) also waits, whatever its size and with no label, and it
+holds its whole group.
 
 So an open Dependabot PR is one of three things, and only the last two need
 this skill:
@@ -36,7 +39,7 @@ this skill:
 | ---------------------------------------------------- | -------------------------------------------------------------- |
 | Auto-merge on, checks pending or in the merge queue  | Report it as **automatic**. Nothing to confirm                 |
 | Auto-merge on, a check red or a conflict             | **hold**, and name the failing check: it will not merge itself |
-| Auto-merge off (`major-update`, or a foreign commit) | Classify it with the steps below                               |
+| Auto-merge off (major, sensitive, or foreign commit) | Classify it with the steps below                               |
 
 ## Steps
 
@@ -102,8 +105,8 @@ true`) is never proposed for merge either.
 
 A PR that is **automatic** (auto-merge on, not red, not conflicting) keeps that
 label. The table is for the rest. A minor or patch PR with auto-merge off was
-held by the workflow for a reason, often a commit that is not Dependabot's: read
-its `Dependabot auto-merge` run and say why before proposing a merge.
+held by the workflow for a reason, often a sensitive tool or folder, or a commit
+that is not Dependabot's: read its `Dependabot auto-merge` run and say why before proposing a merge.
 
 | Bump level          | Checks    | Mergeable        | Draft | Proposal                                              |
 | ------------------- | --------- | ---------------- | ----- | ----------------------------------------------------- |
